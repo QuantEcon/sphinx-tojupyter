@@ -94,7 +94,8 @@ def test_off_by_default_keeps_urls(tmp_path):
     assert attachments(nb) == {}
 
 
-@pytest.mark.parametrize("setting", ["tojupyter_images_embed = False", "tojupyter_images_embed = None"])
+@pytest.mark.parametrize("setting", ["tojupyter_images_embed = False", "tojupyter_images_embed = None",
+                                     'tojupyter_images_embed = ""'])
 def test_false_or_none_is_off(tmp_path, setting):
     result, _, out = build(tmp_path, warnings_as_errors=True, conf_extra=setting)
     assert_clean(result)
@@ -247,6 +248,27 @@ def test_wildcard_images_and_figure_captions(tmp_path, mode):
     assert "![A linked caption]({})".format(photo) in text
     # any URI with :// is remote, as Sphinx decides it
     assert "(ftp://example.org/remote-ftp.png)" in text
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_html_alt_text_is_escaped(tmp_path, mode):
+    # an :alt: over two lines with characters HTML must escape, and a $
+    page = ("Alt\n===\n\n.. image:: _static/figure.png\n"
+            "   :alt: a \"q\" & <b> 'x'\n      $5 second line\n")
+    result, _, out = build(tmp_path, embed(mode), "tojupyter_images_markdown=0",
+                           extra_files={"alt.rst": page})
+    assert result.returncode == 0, result.stderr
+    text = markdown(read(out, "alt.ipynb"))
+    assert 'alt="a &quot;q&quot; &amp; &lt;b&gt; &#x27;x&#x27; &#36;5 second line"' in text
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_wildcard_with_no_file_says_so(tmp_path, mode):
+    page = "Nothing\n=======\n\n.. image:: _static/nothing.*\n"
+    result, _, out = build(tmp_path, embed(mode), extra_files={"nothing.rst": page})
+    assert result.returncode == 0, result.stderr
+    assert "could not embed image _static/nothing.* (file not found)" in result.stderr
+    assert URL + "nothing.*" in markdown(read(out, "nothing.ipynb"))
 
 
 @pytest.mark.parametrize("mode", MODES)

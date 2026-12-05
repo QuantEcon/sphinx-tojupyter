@@ -353,7 +353,11 @@ Unset, `None`, `False` and `""` (and `false`, `no`, `off` or `null` in a Jupyter
 Book `_config.yml`) all mean off. Any other value, `True` included, warns (type
 `tojupyter.config`) and leaves images as URLs. Changing the setting re-reads
 every document on the next build, so an incremental build doesn't keep
-notebooks in the old form.
+notebooks in the old form. Set it in `conf.py` or `_config.yml`, where every
+builder sees it: given with `-D` to the notebook build alone, it makes each
+switch between HTML and notebook builds that share a doctree folder re-read
+every document. (A missing `name.*` image gets only this extension's warning;
+Sphinx says nothing about it under the jupyter builder.)
 
 `conf.py` usage:
 

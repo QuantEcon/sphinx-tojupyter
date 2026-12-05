@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
   - Tests in `tests/test_images_embed.py` with the projects `tests/images_embed/` and `tests/images_embed_glue/`
 
 ### Changed
+- The first build after upgrading from 0.6.0 re-reads every document once, for every builder of a project that loads the extension: Sphinx sees the new `tojupyter_images_embed` setting in its saved environment and starts afresh
 - The `tests` and `tests-full` nox sessions run the pytest tests (`tests/test_exit_status.py`, `tests/test_images_embed.py`), so CI runs them on Linux, macOS and Windows
 
 ### Fixed

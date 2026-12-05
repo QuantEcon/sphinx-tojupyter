@@ -220,10 +220,11 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             candidates = node.get("candidates", {})
             picked = next((candidates[m] for m in CANDIDATE_PREFERENCE if m in candidates), None)
             if picked is None:
+                reason = ("no candidate of a type that can be embedded" if candidates
+                          else "file not found")
                 logger.warning(
-                    "[sphinx-tojupyter] could not embed image %s (no candidate of a type "
-                    "that can be embedded); using its URL",
-                    uri, type="tojupyter", subtype="images_embed", location=node)
+                    "[sphinx-tojupyter] could not embed image %s (%s); using its URL",
+                    uri, reason, type="tojupyter", subtype="images_embed", location=node)
                 return None
             uri = picked
         path = self._find_image_file(uri)

@@ -345,7 +345,8 @@ In both modes:
   option off. The warning's type is
   `tojupyter.images_embed`, so it can be silenced with
   `suppress_warnings = ["tojupyter.images_embed"]`. (A missing file also
-  gets Sphinx's own `image.not_readable` warning.)
+  gets Sphinx's own `image.not_readable` warning, except a missing `name.*`
+  image, about which Sphinx says nothing under the jupyter builder.)
 - `tojupyter_image_urlpath` no longer applies to embedded images.
 - The `jupyterpdf` builder is unaffected.
 
@@ -356,8 +357,7 @@ every document on the next build, so an incremental build doesn't keep
 notebooks in the old form. Set it in `conf.py` or `_config.yml`, where every
 builder sees it: given with `-D` to the notebook build alone, it makes each
 switch between HTML and notebook builds that share a doctree folder re-read
-every document. (A missing `name.*` image gets only this extension's warning;
-Sphinx says nothing about it under the jupyter builder.)
+every document.
 
 `conf.py` usage:
 

@@ -300,6 +300,79 @@ in RST.
 jupyter_images_markdown = True
 ```
 
+## tojupyter_images_embed
+
+Carry each local `image` and `figure` file in the notebook itself, so that
+a downloaded notebook shows its images without fetching them from the site.
+
+|Values|
+|:--------------------------------------------------------------------------------------------------:|
+|None (|**|default|**|): images keep their URLs|
+|"data-uri"|
+|"attachment"|
+
+- `"data-uri"` embeds each image inline, as `![alt](data:image/png;base64,...)`
+  (or `<img src="data:...">` when `tojupyter_images_markdown` is off). Every
+  notebook viewer shows these, Google Colab included. Glued figures (MyST-NB)
+  stay data URIs, as they are by default.
+- `"attachment"` makes PNG, JPEG, GIF, WebP and BMP images attachments of the
+  markdown cell that shows them (nbformat's `attachments` field), referenced as
+  `![alt](attachment:<name>)`, and glued figures the same. SVG images stay
+  inline as data URIs, because JupyterLab doesn't render SVG attachments.
+  JupyterLab, Notebook 7, nbconvert and VS Code show attachments; **Google
+  Colab doesn't** (googlecolab/colabtools#3836), so use `"data-uri"` for
+  notebooks that open in Colab. An attachment is named after the image's file;
+  two different files with the same name in one cell become `plot.png` and
+  `plot_1.png`, and a file repeated in a cell is attached once. This follows
+  the naming of QuantEcon's mystmd fork with `images: attachment`, though not
+  byte for byte: the fork attaches a repeat again under a new name and keeps
+  characters outside `A-Z a-z 0-9 . _ -` that this replaces with `_`.
+
+In both modes:
+
+- The alt text of an embedded image is its `:alt:`, else the caption of the
+  figure it's in, else its file name, on one line, in the markdown and the
+  `<img>` form alike. A glued figure without a caption uses its figure's
+  `:name:`, else "figure", rather than its hashed file name.
+- An image written as `name.*` embeds the file Sphinx found for it,
+  preferring PNG, then JPEG, GIF, WebP, BMP and SVG.
+- Remote images (any URI with `://`, as Sphinx decides it) keep their URL, and
+  so do glued figures when `tojupyter_glue_urlpath` (or its other name,
+  `tojupyter_glue_images_urlpath`) is set.
+- If an image file can't be found or read, or isn't one of the types above
+  (a TIFF or a PDF, say, or a `name.*` image whose files are all of other
+  types), the builder warns and keeps the image's URL as it would with the
+  option off. The warning's type is
+  `tojupyter.images_embed`, so it can be silenced with
+  `suppress_warnings = ["tojupyter.images_embed"]`. (A missing file also
+  gets Sphinx's own `image.not_readable` warning.)
+- `tojupyter_image_urlpath` no longer applies to embedded images.
+- The `jupyterpdf` builder is unaffected.
+
+Unset, `None`, `False` and `""` (and `false`, `no`, `off` or `null` in a Jupyter
+Book `_config.yml`) all mean off. Any other value, `True` included, warns (type
+`tojupyter.config`) and leaves images as URLs. Changing the setting re-reads
+every document on the next build, so an incremental build doesn't keep
+notebooks in the old form. Set it in `conf.py` or `_config.yml`, where every
+builder sees it: given with `-D` to the notebook build alone, it makes each
+switch between HTML and notebook builds that share a doctree folder re-read
+every document. (A missing `name.*` image gets only this extension's warning;
+Sphinx says nothing about it under the jupyter builder.)
+
+`conf.py` usage:
+
+```python
+tojupyter_images_embed = "data-uri"
+```
+
+or, in a Jupyter Book `_config.yml`:
+
+```yaml
+sphinx:
+  config:
+    tojupyter_images_embed: data-uri
+```
+
 ## jupyter_dependencies
 
 Specify file or directory level dependencies

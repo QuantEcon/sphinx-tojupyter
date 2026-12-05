@@ -23,3 +23,4 @@ tests/project/lecture-python-programming.myst/lectures/numbers.txt
 tests/project/lecture-python-programming.myst/lectures/test.py
 tests/project/lecture-python-programming.myst/lectures/test_table.csv
 tests/project/lecture-python-programming.myst/lectures/us_cities.txt
+.pytest_cache/

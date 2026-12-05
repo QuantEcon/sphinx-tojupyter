@@ -4,9 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **`tojupyter_images_embed`**: carry local `image` and `figure` files in the generated notebooks, so downloaded notebooks don't depend on the site's file layout (#71). Set `tojupyter_images_embed` to:
+  - `"data-uri"`: every embedded image inline as a data URI; glued figures stay data URIs. Works in every notebook viewer, Google Colab included
+  - `"attachment"`: PNG, JPEG, GIF, WebP and BMP images, and glued figures, as nbformat cell attachments referenced as `attachment:<name>`, in the style of the `images: attachment` form of QuantEcon's mystmd fork; SVG stays a data URI, since JupyterLab doesn't render SVG attachments. Google Colab doesn't render attachments
+  - unset (`None`, the default; `False` and `""` too): images keep their URLs, as before. Any other value, `True` included, warns and is treated as unset. Changing the setting re-reads every document
+  - In both modes: alt text is the image's `:alt:`, else its figure's caption, else its file name, on one line (a glued figure without a caption uses its figure's `:name:`, else "figure"); `name.*` images embed the file Sphinx found; remote images, and glued figures under `tojupyter_glue_urlpath`, keep their URLs; a file that can't be read, or of a type that can't be embedded, falls back to its URL with a `tojupyter.images_embed` warning; `jupyterpdf` is unaffected
+  - Tests in `tests/test_images_embed.py` with the projects `tests/images_embed/` and `tests/images_embed_glue/`
+
+### Changed
+- The first build after upgrading from 0.6.0 re-reads every document once, for every builder of a project that loads the extension: Sphinx sees the new `tojupyter_images_embed` setting in its saved environment and starts afresh
+- The `tests` and `tests-full` nox sessions run the pytest tests (`tests/test_exit_status.py`, `tests/test_images_embed.py`), so CI runs them on Linux, macOS and Windows
+
 ### Fixed
-- **Exit status of the `jupyter` builder** (#69): `finish()` no longer calls `exit()`, which ended the process with 0 before Sphinx could apply `-W --keep-going`, so a build that warned under those flags passed. A failed notebook execution now sets Sphinx's status code instead, and Sphinx reports the build's status as for any other builder. Builds that print warnings under `-W --keep-going` now fail, as they were meant to
-  - Tests in `tests/test_exit_status.py`, run by the `tests` nox session
+- **Exit status of the `jupyter` builder** (#69): `finish()` no longer calls `exit()`, which ended the process with 0 before Sphinx could apply `-W --keep-going`, so a build that warned under those flags passed. A failed notebook execution now sets Sphinx's status code instead, and Sphinx reports the build's status as for any other builder. Builds that print warnings under `-W --keep-going`, or under `-W` alone on Sphinx 8.1 and later, now fail, as they were meant to
+  - Tests in `tests/test_exit_status.py`
 
 ## [0.6.0] - 2024-11-18
 

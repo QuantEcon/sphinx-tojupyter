@@ -8,10 +8,28 @@ from shutil import copyfile
 import copy
 import os
 import base64
+import html
 import mimetypes
 from sphinx.util import logging
 
 logger = logging.getLogger(__name__)
+
+# Image types for `tojupyter_images_embed`. In "attachment" mode, JupyterLab
+# renders a cell attachment only for the raster types it has an image renderer
+# for; an SVG attachment fails to render there, so SVG goes inline as a data
+# URI in both modes.
+EMBED_MIME_TYPES = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".bmp": "image/bmp",
+    ".svg": "image/svg+xml",
+}
+INLINE_MIME_TYPES = {"image/svg+xml"}
+# For an image written as `name.*`: the candidate file to embed, best first.
+CANDIDATE_PREFERENCE = ("image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/svg+xml")
 
 
 class JupyterTranslator(JupyterCodeTranslator, object):
@@ -67,6 +85,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         self.math_block_label = None
 
         self.images = []
+        self.pending_attachments = {}   # name -> {mime: base64}, for the markdown cell being built
         self.files = []
         self.table_builder = None
 
@@ -172,6 +191,98 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         except Exception as e:
             print(f"Warning: Failed to copy glued image {image_path}: {e}")
             return False
+
+    def _find_image_file(self, uri):
+        """Return the path of the file an image uri names, or None."""
+        for base in (self.builder.srcdir, self.builder.outdir):
+            path = os.path.join(base, uri)
+            if os.path.isfile(path):
+                return path
+        if os.path.isabs(uri) and os.path.isfile(uri):
+            return uri
+        return None
+
+    def _embed_image(self, uri, node):
+        """
+        Embed an image file for `tojupyter_images_embed`.
+
+        In "data-uri" mode the image is returned as a data URI. In
+        "attachment" mode a raster image becomes an attachment of the markdown
+        cell being built and is referenced as ``attachment:<name>``, while an
+        SVG image is returned as a data URI. Returns None, after a warning,
+        when the file can't be read or isn't an image type that can be
+        embedded, so the caller keeps the image's URL as before.
+        """
+        if "://" in uri or uri.startswith(("data:", "attachment:")):
+            return None     # remote (as Sphinx decides it) or already embedded
+        if "*" in os.path.basename(uri):
+            # `name.*`: Sphinx lists the files it found as candidates by type
+            candidates = node.get("candidates", {})
+            picked = next((candidates[m] for m in CANDIDATE_PREFERENCE if m in candidates), None)
+            if picked is None:
+                reason = ("no candidate of a type that can be embedded" if candidates
+                          else "file not found")
+                logger.warning(
+                    "[sphinx-tojupyter] could not embed image %s (%s); using its URL",
+                    uri, reason, type="tojupyter", subtype="images_embed", location=node)
+                return None
+            uri = picked
+        path = self._find_image_file(uri)
+        mime = EMBED_MIME_TYPES.get(os.path.splitext(uri)[1].lower())
+        if path is None or mime is None:
+            reason = "file not found" if path is None else "not an image type that can be embedded"
+            logger.warning(
+                "[sphinx-tojupyter] could not embed image %s (%s); using its URL",
+                uri, reason, type="tojupyter", subtype="images_embed", location=node)
+            return None
+        try:
+            with open(path, "rb") as f:
+                data = base64.b64encode(f.read()).decode("ascii")
+        except OSError as err:
+            logger.warning(
+                "[sphinx-tojupyter] could not embed image %s (%s); using its URL",
+                uri, err, type="tojupyter", subtype="images_embed", location=node)
+            return None
+        if self.tojupyter_images_embed == "data-uri" or mime in INLINE_MIME_TYPES:
+            return "data:{};base64,{}".format(mime, data)
+        # Attachment names follow the QuantEcon mystmd fork's ipynb export:
+        # the file's basename, made unique within the cell as stem_1.ext, ...
+        bundle = {mime: data}
+        base = re.sub(r"[^A-Za-z0-9._-]", "_", os.path.basename(uri)) or "image"
+        stem, ext = os.path.splitext(base)
+        name, counter = base, 1
+        while name in self.pending_attachments and self.pending_attachments[name] != bundle:
+            name = "{}_{}{}".format(stem, counter, ext)
+            counter += 1
+        self.pending_attachments[name] = bundle
+        return "attachment:" + name
+
+    @staticmethod
+    def _embedded_alt_text(node, uri, is_glued_image):
+        """
+        Alt text for an embedded image: its alt, else the caption of the
+        figure it's in, else its file name. A glued image's file name is a
+        hash, so it falls back to its figure's name, else "figure".
+        Whitespace is collapsed to single spaces.
+        """
+        alt = node.get("alt")
+        parent = node.parent
+        if isinstance(parent, nodes.reference):     # a figure with :target:
+            parent = parent.parent
+        figure = parent if isinstance(parent, nodes.figure) else None
+        if not alt and figure is not None:
+            caption = next(iter(figure.findall(nodes.caption)), None)
+            if caption is not None:
+                alt = caption.astext()
+        if not alt:
+            if is_glued_image:
+                names = figure.get("names") if figure is not None else None
+                alt = names[0] if names else "figure"
+            else:
+                alt = os.path.basename(uri)
+                if alt.endswith(".*"):
+                    alt = alt[:-2]
+        return " ".join(alt.split())
 
     # specific visit and depart methods
     # ---------------------------------
@@ -303,8 +414,16 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         # Check if this is a glued image (from jupyter_execute or _build/jupyter_execute)
         original_uri = uri
         is_glued_image = "jupyter_execute" in uri or "_build/jupyter_execute" in uri
-        
-        if is_glued_image:
+        glue_urlpath = (getattr(self.builder.config, 'tojupyter_glue_urlpath', None)
+                        or getattr(self.builder.config, 'tojupyter_glue_images_urlpath', None))
+        embedded = None
+        if self.tojupyter_images_embed and not self.tojupyter_target_pdf and not (is_glued_image and glue_urlpath):
+            # tojupyter_images_embed: carry the image in the notebook itself
+            embedded = self._embed_image(uri, node)
+            if embedded:
+                uri = embedded
+
+        if is_glued_image and not embedded:
             # Check if user wants to use a URL path for glued images
             if hasattr(self.builder.config, 'tojupyter_glue_urlpath') and self.builder.config.tojupyter_glue_urlpath:
                 # Copy image to glue directory and reference with base URL + /glue/filename
@@ -332,11 +451,24 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         attrs = node.attributes
         if self.tojupyter_images_markdown:
             #-Construct MD image
-            image = "![{0}]({0})".format(uri)
+            if embedded:
+                # an embedded reference is no use as alt text
+                alt = self._embedded_alt_text(node, original_uri, is_glued_image)
+                # escaped as markdown: backslash, brackets, and $ (as visit_Text does)
+                for char in "\\[]$":
+                    alt = alt.replace(char, "\\" + char)
+                image = "![{0}]({1})".format(alt, uri)
+            else:
+                image = "![{0}]({0})".format(uri)
         else:
             # Construct HTML image
             image = '<img src="{}" '.format(uri)
-            if "alt" in attrs.keys():
+            if embedded:
+                # the same alt text as the markdown form; $ as an entity, so
+                # notebook math rendering leaves the attribute alone
+                alt = self._embedded_alt_text(node, original_uri, is_glued_image)
+                image += 'alt="{}" '.format(html.escape(alt, quote=True).replace("$", "&#36;"))
+            elif "alt" in attrs.keys():
                 image += 'alt="{}" '.format(attrs["alt"])
             style = ""
             if "width" in attrs.keys():
@@ -1459,6 +1591,15 @@ class JupyterTranslator(JupyterCodeTranslator, object):
 
         if len(formatted_line_text.strip()) > 0:
             new_md_cell = nbformat.v4.new_markdown_cell(formatted_line_text)
+            if self.pending_attachments:
+                # attach the embedded images this cell refers to (tojupyter_images_embed)
+                attachments = {
+                    name: bundle for name, bundle in self.pending_attachments.items()
+                    if re.search(r"attachment:{}(?=[)\"\s])".format(re.escape(name)), formatted_line_text)
+                }
+                if attachments:
+                    new_md_cell.attachments = attachments
+                self.pending_attachments = {}
             if self.metadata_slide:  # modify the slide metadata on each cell
                 new_md_cell.metadata["slideshow"] = slide_info
                 self.slide = slide_type

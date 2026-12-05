@@ -294,7 +294,11 @@ class JupyterBuilder(Builder):
         if "tojupyter_make_site" in self.config and self.config['tojupyter_make_site']:
             self._make_site_class.build_website(self)
 
-        exit(self.execution_status_code)
+        # Report a failed notebook execution through Sphinx's status code, not
+        # exit(): exiting here ended the process (with 0, unless execution had
+        # failed) before Sphinx applied -W --keep-going to the build's warnings.
+        if self.execution_status_code:
+            self.app.statuscode = self.execution_status_code
 
     def save_executed(self, params, target):
 

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **Exit status of the `jupyter` builder** (#69): `finish()` no longer calls `exit()`, which ended the process with 0 before Sphinx could apply `-W --keep-going`, so a build that warned under those flags passed. A failed notebook execution now sets Sphinx's status code instead, and Sphinx reports the build's status as for any other builder. Builds that print warnings under `-W --keep-going` now fail, as they were meant to
+  - Tests in `tests/test_exit_status.py`, run by the `tests` nox session
+
 ## [0.6.0] - 2024-11-18
 
 ### Added

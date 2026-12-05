@@ -48,7 +48,12 @@ def tests(session, sphinx):
     finally:
         import os
         os.unlink(constraints_file)
-    
+
+    # The builder's exit status under -W --keep-going (#69)
+    session.install("pytest")
+    session.run("python", "-m", "pytest", "-q", "tests/test_exit_status.py",
+                env={"PYTHONDONTWRITEBYTECODE": "1"})
+
     # Run basic tests
     session.run(
         "python", "-m", "sphinx",

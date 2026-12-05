@@ -331,21 +331,29 @@ a downloaded notebook shows its images without fetching them from the site.
 In both modes:
 
 - The alt text of an embedded image is its `:alt:`, else the caption of the
-  figure it's in, else its file name. A glued figure without a caption uses
-  its figure's `:name:`, else "figure", rather than its hashed file name.
+  figure it's in, else its file name, on one line, in the markdown and the
+  `<img>` form alike. A glued figure without a caption uses its figure's
+  `:name:`, else "figure", rather than its hashed file name.
 - An image written as `name.*` embeds the file Sphinx found for it,
   preferring PNG, then JPEG, GIF, WebP, BMP and SVG.
 - Remote images (any URI with `://`, as Sphinx decides it) keep their URL, and
-  so do glued figures when `tojupyter_glue_urlpath` is set.
-- If an image file can't be found or read, the builder warns and keeps the
-  image's URL as it would with the option off. The warning's type is
+  so do glued figures when `tojupyter_glue_urlpath` (or its other name,
+  `tojupyter_glue_images_urlpath`) is set.
+- If an image file can't be found or read, or isn't one of the types above
+  (a TIFF or a PDF, say, or a `name.*` image whose files are all of other
+  types), the builder warns and keeps the image's URL as it would with the
+  option off. The warning's type is
   `tojupyter.images_embed`, so it can be silenced with
   `suppress_warnings = ["tojupyter.images_embed"]`. (A missing file also
   gets Sphinx's own `image.not_readable` warning.)
 - `tojupyter_image_urlpath` no longer applies to embedded images.
 - The `jupyterpdf` builder is unaffected.
 
-Any other value warns (type `tojupyter.config`) and leaves images as URLs.
+Unset, `None`, `False` and `""` (and `false`, `no`, `off` or `null` in a Jupyter
+Book `_config.yml`) all mean off. Any other value, `True` included, warns (type
+`tojupyter.config`) and leaves images as URLs. Changing the setting re-reads
+every document on the next build, so an incremental build doesn't keep
+notebooks in the old form.
 
 `conf.py` usage:
 

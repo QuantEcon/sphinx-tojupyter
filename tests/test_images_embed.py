@@ -136,7 +136,7 @@ def test_data_uri_html_images(tmp_path):
     result, src, out = build(tmp_path, embed("data-uri"), "tojupyter_images_markdown=0")
     assert result.returncode == 0, result.stderr
     text = markdown(read(out, "figures.ipynb"))
-    assert '<img src="{}"'.format(data_uri("image/png", src / "_static/figure.png")) in text
+    assert '<img src="{}" alt="A caption"'.format(data_uri("image/png", src / "_static/figure.png")) in text
 
 
 # --- attachment ----------------------------------------------------------------
@@ -211,7 +211,7 @@ def test_attachment_html_images(tmp_path):
     result, _, out = build(tmp_path, embed("attachment"), "tojupyter_images_markdown=0")
     assert result.returncode == 0, result.stderr
     nb = read(out, "figures.ipynb")
-    assert '<img src="attachment:figure.png"' in markdown(nb)
+    assert '<img src="attachment:figure.png" alt="A caption"' in markdown(nb)
     assert "figure.png" in attachments(nb)
 
 
@@ -226,19 +226,56 @@ def test_alt_text_is_escaped(tmp_path, mode):
 
 
 @pytest.mark.parametrize("mode", MODES)
-def test_wildcard_image_uses_its_candidate(tmp_path, mode):
-    # wildcard.rst has `_static/photo.*`; Sphinx finds photo.jpg
+def test_wildcard_images_and_figure_captions(tmp_path, mode):
+    # wildcard.rst: `photo.*` (Sphinx finds photo.jpg); a figure `figure.*`
+    # (a PNG and an SVG; the PNG wins) with a two-line caption holding a $;
+    # a figure with :target:; an ftp:// image
     result, src, out = build(tmp_path, embed(mode), warnings_as_errors=True)
     assert_clean(result)
     nb = read(out, "wildcard.ipynb")
     text = markdown(nb)
+    photo = data_uri("image/jpeg", src / "_static/photo.jpg")
+    png = data_uri("image/png", src / "_static/figure.png")
     if mode == "attachment":
-        assert "![photo](attachment:photo.jpg)" in text
-        assert attachments(nb) == {"photo.jpg": {"image/jpeg": b64(src / "_static/photo.jpg")}}
-    else:
-        assert "![photo]({})".format(data_uri("image/jpeg", src / "_static/photo.jpg")) in text
+        photo, png = "attachment:photo.jpg", "attachment:figure.png"
+        assert attachments(nb) == {"photo.jpg": {"image/jpeg": b64(src / "_static/photo.jpg")},
+                                   "figure.png": {"image/png": b64(src / "_static/figure.png")}}
+    assert "![photo]({})".format(photo) in text
+    # the caption, on one line, with $ escaped as visit_Text escapes it
+    assert "![A caption over two lines, for \\$5]({})".format(png) in text
+    # a figure with :target: still finds its caption
+    assert "![A linked caption]({})".format(photo) in text
     # any URI with :// is remote, as Sphinx decides it
     assert "(ftp://example.org/remote-ftp.png)" in text
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_wildcard_without_an_embeddable_candidate_keeps_its_url(tmp_path, mode):
+    page = "Only a PDF\n==========\n\n.. image:: _static/only.*\n"
+    result, _, out = build(tmp_path, embed(mode),
+                           extra_files={"_static/only.pdf": "%PDF-1.4\n", "onlypdf.rst": page})
+    assert result.returncode == 0, result.stderr
+    assert "could not embed image _static/only.* (no candidate of a type that can be embedded)" in result.stderr
+    nb = read(out, "onlypdf.ipynb")
+    assert attachments(nb) == {}
+    assert URL + "only.*" in markdown(nb)
+
+
+def test_switching_mode_rebuilds_the_notebooks(tmp_path):
+    # tojupyter_images_embed is an "env" setting: changing it re-reads every
+    # document, so an incremental build doesn't keep notebooks in the old form
+    src = tmp_path / "src"
+    shutil.copytree(FIXTURE, src)
+    out = tmp_path / "out"
+    for mode in MODES:
+        cmd = [sys.executable, "-m", "sphinx", "-b", "jupyter", "-q", "-D", embed(mode), str(src), str(out)]
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+        nb = read(out, "figures.ipynb")
+        if mode == "data-uri":
+            assert attachments(nb) == {} and "data:image/png;base64," in markdown(nb)
+        else:
+            assert "figure.png" in attachments(nb)
 
 
 @pytest.mark.parametrize("mode", MODES)
@@ -280,26 +317,31 @@ def test_missing_file_warning_can_be_suppressed(tmp_path):
 
 # --- glued figures (MyST-NB) -------------------------------------------------------
 
-@pytest.mark.parametrize("mode", ["off", "data-uri", "attachment", "attachment-glue-urlpath"])
+@pytest.mark.parametrize("mode", ["off", "data-uri", "attachment",
+                                  "attachment-glue-urlpath", "attachment-glue-images-urlpath"])
 def test_glued_figures(tmp_path, mode):
     overrides = []
     if mode != "off":
-        overrides.append(embed(mode.replace("-glue-urlpath", "")))
-    if mode.endswith("glue-urlpath"):
+        overrides.append(embed(mode.split("-glue")[0]))
+    if mode.endswith("-glue-urlpath"):
         overrides.append("tojupyter_glue_urlpath=https://example.org")
+    elif mode.endswith("-glue-images-urlpath"):     # the alternative name
+        overrides.append("tojupyter_glue_images_urlpath=https://example.org")
     result, _, out = build(tmp_path, *overrides, fixture=GLUE_FIXTURE)
     assert_clean(result)
     nb = read(out, "fig.ipynb")
     images = re.findall(r"!\[([^\]]*)\]\(([^)]*)\)", markdown(nb))
-    # fig.ipynb shows the glued figure twice: with a caption, and named without one
-    assert len(images) == 2
-    (alt1, ref1), (alt2, ref2) = images
+    # fig.ipynb shows the glued figure three times: with a caption, named
+    # without one, and with neither
+    assert len(images) == 3
+    (alt1, ref1), (alt2, ref2), (alt3, ref3) = images
+    assert ref3 == ref2 == ref1
     if mode in ("off", "data-uri"):
         # off is 0.6.0's default for glued figures: inline data URIs
-        assert ref1.startswith("data:image/png;base64,") and ref2 == ref1
+        assert ref1.startswith("data:image/png;base64,")
         assert attachments(nb) == {}
     elif mode == "attachment":
-        assert ref1.startswith("attachment:") and ref2 == ref1
+        assert ref1.startswith("attachment:")
         name = ref1[len("attachment:"):]
         assert list(attachments(nb)) == [name]
         assert list(attachments(nb)[name]) == ["image/png"]
@@ -308,5 +350,6 @@ def test_glued_figures(tmp_path, mode):
         assert ref1.startswith("https://example.org/glue/")
         assert attachments(nb) == {}
     if mode in MODES:
-        # embedded: the caption, else the figure's name, never myst-nb's hashed file name
-        assert (alt1, alt2) == ("A glued caption", "glued-nocap")
+        # embedded: the caption, else the figure's name, else "figure";
+        # never myst-nb's hashed file name
+        assert (alt1, alt2, alt3) == ("A glued caption", "glued-nocap", "figure")

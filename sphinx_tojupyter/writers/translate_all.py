@@ -8,6 +8,7 @@ from shutil import copyfile
 import copy
 import os
 import base64
+import html
 import mimetypes
 from sphinx.util import logging
 
@@ -217,7 +218,14 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         if "*" in os.path.basename(uri):
             # `name.*`: Sphinx lists the files it found as candidates by type
             candidates = node.get("candidates", {})
-            uri = next((candidates[m] for m in CANDIDATE_PREFERENCE if m in candidates), uri)
+            picked = next((candidates[m] for m in CANDIDATE_PREFERENCE if m in candidates), None)
+            if picked is None:
+                logger.warning(
+                    "[sphinx-tojupyter] could not embed image %s (no candidate of a type "
+                    "that can be embedded); using its URL",
+                    uri, type="tojupyter", subtype="images_embed", location=node)
+                return None
+            uri = picked
         path = self._find_image_file(uri)
         mime = EMBED_MIME_TYPES.get(os.path.splitext(uri)[1].lower())
         if path is None or mime is None:
@@ -254,13 +262,17 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         Alt text for an embedded image: its alt, else the caption of the
         figure it's in, else its file name. A glued image's file name is a
         hash, so it falls back to its figure's name, else "figure".
+        Whitespace is collapsed to single spaces.
         """
         alt = node.get("alt")
-        figure = node.parent if isinstance(node.parent, nodes.figure) else None
+        parent = node.parent
+        if isinstance(parent, nodes.reference):     # a figure with :target:
+            parent = parent.parent
+        figure = parent if isinstance(parent, nodes.figure) else None
         if not alt and figure is not None:
             caption = next(iter(figure.findall(nodes.caption)), None)
             if caption is not None:
-                alt = " ".join(caption.astext().split())
+                alt = caption.astext()
         if not alt:
             if is_glued_image:
                 names = figure.get("names") if figure is not None else None
@@ -269,7 +281,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
                 alt = os.path.basename(uri)
                 if alt.endswith(".*"):
                     alt = alt[:-2]
-        return alt
+        return " ".join(alt.split())
 
     # specific visit and depart methods
     # ---------------------------------
@@ -441,14 +453,21 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             if embedded:
                 # an embedded reference is no use as alt text
                 alt = self._embedded_alt_text(node, original_uri, is_glued_image)
-                alt = alt.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+                # escaped as markdown: backslash, brackets, and $ (as visit_Text does)
+                for char in "\\[]$":
+                    alt = alt.replace(char, "\\" + char)
                 image = "![{0}]({1})".format(alt, uri)
             else:
                 image = "![{0}]({0})".format(uri)
         else:
             # Construct HTML image
             image = '<img src="{}" '.format(uri)
-            if "alt" in attrs.keys():
+            if embedded:
+                # the same alt text as the markdown form; $ as an entity, so
+                # notebook math rendering leaves the attribute alone
+                alt = self._embedded_alt_text(node, original_uri, is_glued_image)
+                image += 'alt="{}" '.format(html.escape(alt, quote=True).replace("$", "&#36;"))
+            elif "alt" in attrs.keys():
                 image += 'alt="{}" '.format(attrs["alt"])
             style = ""
             if "width" in attrs.keys():

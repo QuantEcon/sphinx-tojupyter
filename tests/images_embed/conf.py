@@ -1,5 +1,6 @@
 # Test project for `tojupyter_images_embed` (tests/test_images_embed.py).
-# The tests switch the option with `-D tojupyter_images_embed=0|1`.
+# The tests set the option with `-D tojupyter_images_embed=<mode>`
+# ("data-uri" or "attachment"); unset, it is off.
 
 project = "images-embed"
 master_doc = "index"

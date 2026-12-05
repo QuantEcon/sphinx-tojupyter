@@ -5,4 +5,5 @@ Images embed
 
    figures
    cells
+   wildcard
    sub/page

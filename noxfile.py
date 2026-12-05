@@ -49,9 +49,9 @@ def tests(session, sphinx):
         import os
         os.unlink(constraints_file)
 
-    # The builder's exit status under -W --keep-going (#69)
+    # The pytest tests: the builder's exit status (#69) and tojupyter_images_embed (#71)
     session.install("pytest")
-    session.run("python", "-m", "pytest", "-q", "tests/test_exit_status.py",
+    session.run("python", "-m", "pytest", "-q", "tests/test_exit_status.py", "tests/test_images_embed.py",
                 env={"PYTHONDONTWRITEBYTECODE": "1"})
 
     # Run basic tests
@@ -63,11 +63,6 @@ def tests(session, sphinx):
         "tests/base/_build/jupyter",
         env={"PYTHONDONTWRITEBYTECODE": "1"}
     )
-
-    # Run the pytest tests (tojupyter_images_embed)
-    session.install("pytest")
-    session.run("python", "-m", "pytest", "-q", "tests/test_images_embed.py",
-                env={"PYTHONDONTWRITEBYTECODE": "1"})
 
     session.log("✅ Basic tests passed")
 
@@ -124,9 +119,9 @@ def tests_full(session):
             "tests/sphinx_proof/_build/jupyter",
         )
 
-    # tojupyter_images_embed, here on Linux, macOS and Windows
-    session.log("Testing tojupyter_images_embed...")
-    session.run("python", "-m", "pytest", "-q", "tests/test_images_embed.py")
+    # The pytest tests, here on Linux, macOS and Windows
+    session.log("Running the pytest tests...")
+    session.run("python", "-m", "pytest", "-q", "tests/test_exit_status.py", "tests/test_images_embed.py")
     
     session.log("✅ Full test suite passed")
 

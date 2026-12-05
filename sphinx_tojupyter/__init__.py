@@ -22,7 +22,13 @@ except Exception:
     VERSION = 'unknown'
 
 import sphinx
+from sphinx.util import logging
 SPHINX_VERSION = sphinx.version_info
+
+logger = logging.getLogger(__name__)
+
+# Values of tojupyter_images_embed; unset (None) keeps images as URLs.
+IMAGES_EMBED_MODES = ("data-uri", "attachment")
 
 JUPYTER_KERNELS = {
     "python3": {
@@ -55,6 +61,20 @@ NB_RENDER_PRIORITY = [
 
 def _noop(*args, **kwargs):
     pass
+
+
+def _check_images_embed(app, config):
+    """Normalise tojupyter_images_embed: None (off), "data-uri" or "attachment"."""
+    value = config.tojupyter_images_embed
+    if value in (None, False, ""):
+        config.tojupyter_images_embed = None
+    elif value not in IMAGES_EMBED_MODES:
+        logger.warning(
+            "[sphinx-tojupyter] tojupyter_images_embed must be %s, not %r; "
+            "images keep their URLs",
+            " or ".join(repr(m) for m in IMAGES_EMBED_MODES), value,
+            type="tojupyter", subtype="config")
+        config.tojupyter_images_embed = None
 
 def setup(app):
     execute_nb_obj = {
@@ -100,7 +120,7 @@ def setup(app):
     app.add_config_value("tojupyter_image_urlpath", None, "jupyter")
     app.add_config_value("tojupyter_glue_urlpath", None, "jupyter")
     app.add_config_value("tojupyter_glue_images_urlpath", None, "jupyter")  # Alternative name for clarity
-    app.add_config_value("tojupyter_images_embed", False, "jupyter")  # Embed image files in notebooks as cell attachments
+    app.add_config_value("tojupyter_images_embed", None, "jupyter")  # "data-uri" or "attachment": carry image files in the notebooks
     app.add_config_value("tojupyter_latex_macros", None, "jupyter")  # LaTeX macros for MathJax
     app.add_config_value("tojuyter_drop_html_raw", True, "jupyter")
 
@@ -122,6 +142,8 @@ def setup(app):
     app.add_node(jupyter_node, html=(_noop, _noop), latex=(_noop, _noop))
     app.add_directive("jupyter", JupyterDirective)
     app.add_directive("jupyter-dependency", JupyterDependency)
+
+    app.connect("config-inited", _check_images_embed)
 
     #Add config to support myst_nb
     if "nb_mime_priority_overrides" in app.config:

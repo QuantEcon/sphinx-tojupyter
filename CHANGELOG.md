@@ -5,16 +5,19 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
-- **`tojupyter_images_embed`** (off by default): carry local `image` and `figure` files in the generated notebooks, so downloaded notebooks don't depend on the site's file layout (#71)
-  - PNG, JPEG, GIF, WebP and BMP images become nbformat cell attachments, referenced as `attachment:<name>`, in the style of the `images: attachment` form of QuantEcon's mystmd fork
-  - SVG images are embedded as data URIs, since JupyterLab doesn't render SVG attachments
-  - Glued figures use the same attachment form when the option is on (unless `tojupyter_glue_urlpath` is set)
-  - A file that can't be read falls back to its URL with a `tojupyter.images_embed` warning
-  - Tests in `tests/test_images_embed.py` with the projects `tests/images_embed/` and `tests/images_embed_glue/`, run by the `tests` and `tests-full` nox sessions (so on Linux, macOS and Windows)
+- **`tojupyter_images_embed`**: carry local `image` and `figure` files in the generated notebooks, so downloaded notebooks don't depend on the site's file layout (#71). Set `tojupyter_images_embed` to:
+  - `"data-uri"`: every embedded image inline as a data URI; glued figures stay data URIs. Works in every notebook viewer, Google Colab included
+  - `"attachment"`: PNG, JPEG, GIF, WebP and BMP images, and glued figures, as nbformat cell attachments referenced as `attachment:<name>`, in the style of the `images: attachment` form of QuantEcon's mystmd fork; SVG stays a data URI, since JupyterLab doesn't render SVG attachments. Google Colab doesn't render attachments
+  - unset (`None`, the default): images keep their URLs, as before. Any other value warns and is treated as unset
+  - In both modes: alt text is the image's `:alt:`, else its figure's caption, else its file name (a glued figure without a caption uses its figure's `:name:`); `name.*` images embed the file Sphinx found; remote images and glued figures under `tojupyter_glue_urlpath` keep their URLs; a file that can't be read falls back to its URL with a `tojupyter.images_embed` warning; `jupyterpdf` is unaffected
+  - Tests in `tests/test_images_embed.py` with the projects `tests/images_embed/` and `tests/images_embed_glue/`
+
+### Changed
+- The `tests` and `tests-full` nox sessions run the pytest tests (`tests/test_exit_status.py`, `tests/test_images_embed.py`), so CI runs them on Linux, macOS and Windows
 
 ### Fixed
-- **Exit status of the `jupyter` builder** (#69): `finish()` no longer calls `exit()`, which ended the process with 0 before Sphinx could apply `-W --keep-going`, so a build that warned under those flags passed. A failed notebook execution now sets Sphinx's status code instead, and Sphinx reports the build's status as for any other builder. Builds that print warnings under `-W --keep-going` now fail, as they were meant to
-  - Tests in `tests/test_exit_status.py`, run by the `tests` nox session
+- **Exit status of the `jupyter` builder** (#69): `finish()` no longer calls `exit()`, which ended the process with 0 before Sphinx could apply `-W --keep-going`, so a build that warned under those flags passed. A failed notebook execution now sets Sphinx's status code instead, and Sphinx reports the build's status as for any other builder. Builds that print warnings under `-W --keep-going`, or under `-W` alone on Sphinx 8.1 and later, now fail, as they were meant to
+  - Tests in `tests/test_exit_status.py`
 
 ## [0.6.0] - 2024-11-18
 

@@ -44,6 +44,7 @@ class JupyterCodeTranslator(docutils.nodes.GenericNodeVisitor):
         self.tojupyter_target_html = builder.config["tojupyter_target_html"]
         self.tojupyter_image_urlpath = builder.tojupyter_image_urlpath
         self.tojupyter_images_markdown = builder.config["tojupyter_images_markdown"]
+        self.tojupyter_images_embed = builder.config["tojupyter_images_embed"]
         self.tojupyter_target_pdf = builder.config["tojupyter_target_pdf"]
         self.tojupyter_pdf_showcontentdepth = builder.config["tojupyter_pdf_showcontentdepth"]
         self.tojupyter_pdf_book = builder.config["tojupyter_pdf_book"]

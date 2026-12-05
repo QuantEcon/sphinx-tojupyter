@@ -63,7 +63,12 @@ def tests(session, sphinx):
         "tests/base/_build/jupyter",
         env={"PYTHONDONTWRITEBYTECODE": "1"}
     )
-    
+
+    # Run the pytest tests (tojupyter_images_embed)
+    session.install("pytest")
+    session.run("python", "-m", "pytest", "-q", "tests/test_images_embed.py",
+                env={"PYTHONDONTWRITEBYTECODE": "1"})
+
     session.log("✅ Basic tests passed")
 
 

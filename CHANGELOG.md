@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **`tojupyter_images_embed`** (off by default): carry local `image` and `figure` files in the generated notebooks, so downloaded notebooks don't depend on the site's file layout (#71)
+  - PNG, JPEG, GIF, WebP and BMP images become nbformat cell attachments, referenced as `attachment:<name>`, matching the `images: attachment` form of QuantEcon's mystmd fork
+  - SVG images are embedded as data URIs, since JupyterLab doesn't render SVG attachments
+  - Glued figures use the same attachment form when the option is on (unless `tojupyter_glue_urlpath` is set)
+  - A file that can't be read falls back to its URL with a `tojupyter.images_embed` warning
+  - Tests in `tests/test_images_embed.py` with the project `tests/images_embed/`, run by the `tests` nox session
+
 ### Fixed
 - **Exit status of the `jupyter` builder** (#69): `finish()` no longer calls `exit()`, which ended the process with 0 before Sphinx could apply `-W --keep-going`, so a build that warned under those flags passed. A failed notebook execution now sets Sphinx's status code instead, and Sphinx reports the build's status as for any other builder. Builds that print warnings under `-W --keep-going` now fail, as they were meant to
   - Tests in `tests/test_exit_status.py`, run by the `tests` nox session

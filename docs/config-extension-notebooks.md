@@ -300,6 +300,43 @@ in RST.
 jupyter_images_markdown = True
 ```
 
+## tojupyter_images_embed
+
+Carry each local `image` and `figure` file in the notebook itself, so that
+a downloaded notebook shows its images without fetching them from the site.
+
+|Values|
+|:--------------------------------------------------------------------------------------------------:|
+|False (|**|default|**|)|
+|True|
+
+With the option on:
+
+- PNG, JPEG, GIF, WebP and BMP images become attachments of the markdown cell
+  that shows them (nbformat's `attachments` field), referenced as
+  `![alt](attachment:<name>)`, or `<img src="attachment:<name>">` when
+  `tojupyter_images_markdown` is off. An attachment is named after the image's
+  file; two different files with the same name in one cell become `plot.png`
+  and `plot_1.png`. This is the form QuantEcon's mystmd fork writes with
+  `images: attachment`.
+- SVG images are embedded inline as a `data:image/svg+xml;base64,...` URI,
+  because JupyterLab doesn't render SVG cell attachments.
+- Glued figures (MyST-NB) use the same attachment form, unless
+  `tojupyter_glue_urlpath` is set.
+- Remote images (`http://`, `https://`) keep their URL.
+- If an image file can't be found or read, the builder warns and keeps the
+  image's URL as it would with the option off. The warning's type is
+  `tojupyter.images_embed`, so it can be silenced with
+  `suppress_warnings = ["tojupyter.images_embed"]`.
+- `tojupyter_image_urlpath` no longer applies to embedded images.
+- The `jupyterpdf` builder is unaffected.
+
+`conf.py` usage:
+
+```python
+tojupyter_images_embed = True
+```
+
 ## jupyter_dependencies
 
 Specify file or directory level dependencies

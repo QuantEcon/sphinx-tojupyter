@@ -93,7 +93,7 @@ def tests_full(session):
         "sphinx-exercise>=1.0",
         "sphinx-proof>=0.3",
     )
-    session.install("-e", ".")
+    session.install("-e", ".", "pytest")
     
     # Test base functionality
     session.log("Testing base functionality...")
@@ -123,6 +123,10 @@ def tests_full(session):
             "tests/sphinx_proof",
             "tests/sphinx_proof/_build/jupyter",
         )
+
+    # tojupyter_images_embed, here on Linux, macOS and Windows
+    session.log("Testing tojupyter_images_embed...")
+    session.run("python", "-m", "pytest", "-q", "tests/test_images_embed.py")
     
     session.log("✅ Full test suite passed")
 

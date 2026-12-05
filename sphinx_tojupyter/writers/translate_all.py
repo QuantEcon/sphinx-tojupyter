@@ -208,8 +208,8 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         read or isn't an image type that can be embedded, so the caller keeps
         the image's URL as before.
         """
-        if uri.startswith(("http://", "https://", "data:", "attachment:")):
-            return None
+        if "://" in uri or uri.startswith(("data:", "attachment:")):
+            return None     # remote (as Sphinx decides it) or already embedded
         path = self._find_image_file(uri)
         mime = EMBED_MIME_TYPES.get(os.path.splitext(uri)[1].lower())
         if path is None or mime is None:
@@ -410,7 +410,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             if embedded:
                 # an embedded reference is no use as alt text: use the image's alt, else its file name
                 alt = attrs.get("alt") or os.path.basename(original_uri)
-                alt = alt.replace("[", "\\[").replace("]", "\\]")
+                alt = alt.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
                 image = "![{0}]({1})".format(alt, uri)
             else:
                 image = "![{0}]({0})".format(uri)

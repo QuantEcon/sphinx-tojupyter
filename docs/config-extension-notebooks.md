@@ -317,17 +317,20 @@ With the option on:
   `![alt](attachment:<name>)`, or `<img src="attachment:<name>">` when
   `tojupyter_images_markdown` is off. An attachment is named after the image's
   file; two different files with the same name in one cell become `plot.png`
-  and `plot_1.png`. This is the form QuantEcon's mystmd fork writes with
-  `images: attachment`.
+  and `plot_1.png`, and a file repeated in a cell is attached once. This
+  follows the naming of QuantEcon's mystmd fork with `images: attachment`,
+  though not byte for byte: the fork attaches a repeat again under a new name
+  and keeps characters outside `A-Z a-z 0-9 . _ -` that this replaces with `_`.
 - SVG images are embedded inline as a `data:image/svg+xml;base64,...` URI,
   because JupyterLab doesn't render SVG cell attachments.
 - Glued figures (MyST-NB) use the same attachment form, unless
   `tojupyter_glue_urlpath` is set.
-- Remote images (`http://`, `https://`) keep their URL.
+- Remote images (any URI with `://`, as Sphinx decides it) keep their URL.
 - If an image file can't be found or read, the builder warns and keeps the
   image's URL as it would with the option off. The warning's type is
   `tojupyter.images_embed`, so it can be silenced with
-  `suppress_warnings = ["tojupyter.images_embed"]`.
+  `suppress_warnings = ["tojupyter.images_embed"]`. (A missing file also
+  gets Sphinx's own `image.not_readable` warning.)
 - `tojupyter_image_urlpath` no longer applies to embedded images.
 - The `jupyterpdf` builder is unaffected.
 

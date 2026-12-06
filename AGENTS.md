@@ -43,7 +43,9 @@ when a tag is pushed.
   it, is taken. The reason is not recorded.
 - **One step is one pull request,** titled `#N Sk: …`, whose description shows
   the step's check and mentions the task without a closing keyword, because a
-  closing keyword would close the task while steps remain.
+  closing keyword would close the task while steps remain. Close, fix or
+  resolve, in any form, followed by an issue number is a closing keyword, even
+  inside a sentence, because that is how #109 closed #83 by accident.
 - **A choice found while working is listed in the step's pull request** for
   @mmcky to rule on. The session doesn't settle it by guessing, and goes on with
   other ready work meanwhile. The reason is not recorded.
@@ -96,5 +98,7 @@ when a tag is pushed.
   describes,** rather than in a new overview or summary document, because a copy
   and its original are updated at different times, sooner or later disagree, and
   a reader can't tell which is right.
+- **No ad-hoc new top-level folders or parallel documentation trees.** The
+  reason is not recorded.
 - **Capture long `gh` output in a file, such as under `/tmp`, and read it from
   there,** so that the result can be viewed reliably.

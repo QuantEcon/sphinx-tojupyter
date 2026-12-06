@@ -120,7 +120,9 @@ these ways. The changelog has the details.
 - **Admonitions and footnotes** (1.0). Each admonition is a blockquote led by
   its bold kind or title. Under `tojupyter_target_html`, footnotes are markdown,
   so the links and math in them render.
-- **Raw LaTeX** (1.0), such as a `\newpage`, is left out.
+- **Raw LaTeX** (1.0), such as a `\newpage`, is left out. A MyST hard line
+  break, a line that ends in two spaces or a backslash, is `<br />`, not `\\`
+  and a new paragraph.
 
 ## For code that imports sphinx-tojupyter
 

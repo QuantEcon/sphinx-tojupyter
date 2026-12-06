@@ -32,6 +32,17 @@ INLINE_MIME_TYPES = {"image/svg+xml"}
 CANDIDATE_PREFERENCE = ("image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/svg+xml")
 
 
+def is_hard_break(node: nodes.raw) -> bool:
+    """Whether a raw node is the HTML half of a MyST hard line break.
+
+    MyST writes a line that ends in two spaces or a backslash as a raw
+    `<br />` for HTML followed by a raw `\\\\` for LaTeX.
+    """
+    following = node.next_node(descend=False, siblings=True)
+    return (node.get("format") == "html" and node.astext() == "<br />\n"
+            and isinstance(following, nodes.raw) and following.get("format") == "latex")
+
+
 class JupyterTranslator(JupyterCodeTranslator, object):
     """ Jupyter Translator for Text and Code
     """
@@ -611,6 +622,11 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         self.table_builder['line_pending'] += "|"
 
     def visit_raw(self, node):
+        if is_hard_break(node):
+            # Kept whatever tojupyter_drop_raw_html says: it is markdown in the
+            # source, and leaving it out glues the words on each side together
+            self.visit_Text(nodes.Text("<br />"))
+            raise nodes.SkipNode
         if self.tojupyter_drop_raw_html:
             if node.attributes['format'] == 'html':
                 raise nodes.SkipNode

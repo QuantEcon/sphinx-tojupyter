@@ -234,7 +234,9 @@ sphinx:
 ## tojupyter_drop_raw_html
 
 Leave out `raw` blocks whose format is `html`, such as `.. raw:: html` in
-reStructuredText or a `{raw} html` directive in MyST.
+reStructuredText or a `{raw} html` directive in MyST. A MyST hard line break,
+a line that ends in two spaces or a backslash, is kept as `<br />` either way:
+MyST passes it on as raw HTML, but it is markdown in the source.
 
 |Values|
 |:----:|

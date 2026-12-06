@@ -12,10 +12,11 @@ its `conf.py`.
 
 `test_references.py` builds each such fixture, with warnings as errors, and
 compares every notebook it writes with its reference. Notebooks match when they
-hold the same cells with the same types, sources and attachments; cell ids,
-metadata and outputs are not compared, because the builder gives each cell a
-random id and records the build time. A notebook with no reference, or a
-reference the build no longer writes, also fails.
+hold the same cells with the same ids, types, sources and attachments; metadata
+and outputs are not compared. The builder derives each cell's id from its
+source, so an unchanged cell keeps its id. A notebook with no reference, or a
+reference the build no longer writes, also fails, and so does a fixture whose
+second build writes different bytes.
 
 When a change to what goes into a notebook is meant, rewrite the references and
 say in the pull request why each one changed:

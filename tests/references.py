@@ -5,16 +5,16 @@ notebooks in an ``ipynb/`` folder beside its ``conf.py``. The references are
 the notebooks the jupyter builder is expected to write for the fixture, at the
 same paths.
 
-Two notebooks match when they hold the same cells, with the same types, sources
-and attachments. Cell ids, metadata and outputs are not compared: today the
-builder gives each cell a random id and records the build time in the notebook's
-metadata, so these differ between two builds of the same sources. Nor are the
-bytes of embedded data, a data URI in a cell's source or an attachment, or the
-content hash that myst-nb puts in the name of a glued image's file: the PNGs
-that matplotlib draws for tests/glue differ between Linux, macOS and Windows
-even with one matplotlib version, and with a local matplotlibrc. Where such data
-sits, and its mime type, are still compared; tests/test_images_embed.py checks
-the bytes of embedded images exactly.
+Two notebooks match when they hold the same cells, with the same ids, types,
+sources and attachments. The builder derives each cell's id from its source, so
+two builds of the same sources give the same ids. Notebook and cell metadata,
+and outputs, are not compared. Nor are the bytes of embedded data, a data URI
+in a cell's source or an attachment, or the content hash that myst-nb puts in
+the name of a glued image's file: the PNGs that matplotlib draws for tests/glue
+differ between Linux, macOS and Windows even with one matplotlib version, and
+with a local matplotlibrc. Nor, for that reason, is the id of a cell whose
+source holds them. Where such data sits, and its mime type, are still compared;
+tests/test_images_embed.py checks the bytes of embedded images exactly.
 
 ``tests/test_references.py`` runs the comparison under pytest. Run this file,
 through ``nox -s update-references``, to rebuild every fixture and rewrite the
@@ -78,16 +78,19 @@ HASHED_NAME = re.compile(r"\b[0-9a-f]{64}(\.\w+)")
 
 
 def _comparable(nb):
-    # A copy without what changes from build to build (see the module docstring).
+    # A copy without what is not compared (see the module docstring).
     nb = copy.deepcopy(nb)
     nb.metadata = {}
     for cell in nb.cells:
-        cell.pop("id", None)
         cell["metadata"] = {}
         if "outputs" in cell:
             cell["outputs"] = []
         source = DATA_URI.sub(r"\1<data>", cell["source"])
-        cell["source"] = HASHED_NAME.sub(r"<sha256>\1", source)
+        source = HASHED_NAME.sub(r"<sha256>\1", source)
+        if source != cell["source"]:
+            # the id is derived from the bytes just left out
+            cell["id"] = "<data>"
+        cell["source"] = source
         for bundle in cell.get("attachments", {}).values():
             for mime in bundle:
                 bundle[mime] = "<data>"

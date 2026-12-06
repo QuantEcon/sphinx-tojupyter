@@ -1,4 +1,5 @@
 import codecs
+import hashlib
 import os.path
 import docutils.io
 import docutils
@@ -10,7 +11,6 @@ from sphinx.builders import Builder
 from sphinx.util.console import bold, darkgreen, brown
 from sphinx.util.fileutil import copy_asset
 from sphinx.util import logging
-import time
 from ..writers.utils import copy_dependencies
 
 class JupyterBuilder(Builder):
@@ -84,7 +84,7 @@ class JupyterBuilder(Builder):
 
         # get a NotebookNode object from a string
         nb = nbformat.reads(self.writer.output, as_version=4)
-        nb = self.update_Metadata(docname, nb)
+        nb = stable_cell_ids(nb)
 
         ### mkdir if the directory does not exist
         outfilename = os.path.join(self.outdir, os_path(docname) + self.out_suffix)
@@ -96,12 +96,6 @@ class JupyterBuilder(Builder):
                 f.write(self.writer.output)
         except (IOError, OSError) as err:
             self.logger.warning("error writing file %s: %s" % (outfilename, err))
-
-    def update_Metadata(self, docname, nb):
-        """Update Metadata for Jupyter Notebook"""
-        # Set Compile Datetime
-        nb.metadata.date = time.time()
-        return nb
 
     def copy_static_files(self):
         # copy all static files
@@ -122,3 +116,20 @@ class JupyterBuilder(Builder):
 
     def finish(self):
         self.finish_tasks.add_task(self.copy_static_files)
+
+
+def stable_cell_ids(nb):
+    """Give each cell of `nb` an id derived from its source.
+
+    The id is the first 8 hex digits of the SHA-256 of the cell's source, with
+    "-2", "-3", ... appended for the second, third, ... cell whose source gives
+    the same digits. So a cell keeps its id while its source stays the same and
+    no cell with the same source is added before it, and two builds of the same
+    sources write the same ids.
+    """
+    seen = {}
+    for cell in nb.cells:
+        digest = hashlib.sha256(cell.source.encode("utf-8")).hexdigest()[:8]
+        seen[digest] = seen.get(digest, 0) + 1
+        cell.id = digest if seen[digest] == 1 else "{}-{}".format(digest, seen[digest])
+    return nb

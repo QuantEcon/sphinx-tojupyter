@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - **In a notebook that MyST-NB reads, the code cells are its `{code-cell}` blocks** (#84, #36, #22), whatever their language, and a `{code-block}` or fenced block is markdown code, whatever `tojupyter_lang_synonyms` says. That covers MyST text notebooks (pages with a `jupytext` header) and `.ipynb` files. Before, the language decided: a `{code-cell} ipython3` block was markdown unless `ipython3` was the default language or a synonym, and a fenced `python` block was a code cell when `python` was one. RST pages, and MyST pages without a `jupytext` header, keep that rule
+- **Two builds of the same sources write the same bytes** (#84). Notebooks no longer record the build time in `metadata.date`, and each cell's id is the first 8 hex digits of the SHA-256 of its source, with `-2`, `-3`, … for repeats, in place of a random id. A cell keeps its id while its source stays the same
+
+### Testing
+- The reference comparison compares cell ids, except on a cell whose embedded data or hashed image name it already leaves out, and a second build of each fixture must write the same bytes (`tests/test_references.py`)
 
 ### Removed
 - **The `jupyter` builder no longer executes notebooks** (#81). Execute them with myst-nb (`nb_execution_mode`), nbconvert or Jupyter Book. `tojupyter_execute_notebooks` and `tojupyter_download_nb_execute` have no effect, and the `executed/` and `reports/` folders are no longer written. A project that still sets either option, in `conf.py` or with `-D` as jupyter-book passes a `_config.yml`, gets one warning naming it, which `suppress_warnings = ["tojupyter.removed_option"]` silences. `tojupyter_execute_nb`, `tojupyter_dependency_lists`, `tojupyter_threads_per_worker` and `tojupyter_number_workers` are removed too, and `dask` is no longer installed

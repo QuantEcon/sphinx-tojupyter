@@ -1,0 +1,10 @@
+11 notebooks in both
+    1  admonition: later paragraphs inside the blockquote   e.g. ergodicity.ipynb cell 19
+   11  cell ids: sha256 of the source   e.g. ergodicity.ipynb
+    1  code cell -> markdown fenced code (ipython3)   e.g. kolmogorov_bwd.ipynb cell 34
+   11  footnote: markdown link and label   e.g. generators.ipynb cell 2
+   11  metadata date: <time> -> null   e.g. ergodicity.ipynb
+    9  metadata kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}   e.g. ergodicity.ipynb
+    2  metadata kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python", "language": "python", "name": "python3"}   e.g. intro.ipynb
+   11  metadata language_info: null -> {"name": "python"}   e.g. ergodicity.ipynb
+unsorted: 0

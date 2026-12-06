@@ -1,0 +1,15 @@
+63 notebooks in both
+    1  admonition: blank line between its anchor and the blockquote + admonition: later paragraphs inside the blockquote   e.g. lln_clt_intro.ipynb cell 36
+    5  admonition: bold label >**See also**   e.g. inequality.ipynb cell 33
+    1  admonition: bold label >**Tip**   e.g. inflation_history.ipynb cell 6
+   36  admonition: later paragraphs inside the blockquote   e.g. bayes_intro.ipynb cell 39
+   57  cell ids: sha256 of the source   e.g. about.ipynb
+    2  code cell -> markdown fenced code (python)   e.g. markov_chains_I.ipynb cell 79
+    1  code cell -> markdown fenced code (python3)   e.g. lln_clt_intro.ipynb cell 50
+    6  identical bytes (a notebook copied unchanged)   e.g. _static/lecture_specific/inequality/data.ipynb
+   57  metadata date: <time> -> null   e.g. about.ipynb
+   48  metadata kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}   e.g. bayes_intro.ipynb
+    8  metadata kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}   e.g. ar1_processes.ipynb
+    1  metadata kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python", "language": "python", "name": "python3"}   e.g. about.ipynb
+   57  metadata language_info: null -> {"name": "python"}   e.g. about.ipynb
+unsorted: 0

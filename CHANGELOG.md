@@ -4,6 +4,36 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+Fixes to notebook links and anchors for QuantEcon lecture series, with no option added or removed (#80).
+
+### Fixed
+- **Internal links are worked out from the target's page path** (#78, #31). The `jupyter` builder joins the current page's folder to the link and normalises it, instead of editing the URI as text:
+  - With `tojupyter_target_html` and a `tojupyter_urlpath`, a link from a page in a subfolder reaches its page: from `sub/ergodicity`, `<urlpath>intro.html#intro-thm`, not `<urlpath>../intro.html#intro-thm`, and from `sub/kolmogorov.fwd`, `<urlpath>sub/ergodicity.html#stationary`, not `<urlpath>ergodicity.html#stationary`. Citations on another page too
+  - A `tojupyter_urlpath` without a trailing slash gets one: `https://example.org/lectures` and `intro` give `https://example.org/lectures/intro.html`, where 0.7.0 gave `https://example.org/lecturesintro.html`
+  - A page whose name holds a dot (`kolmogorov.fwd`) gets its `.html` or `.ipynb` suffix
+  - A link to a target on the same page is `#id` in every configuration. With `tojupyter_target_html` it was `<urlpath>#id`
+  - With relative links (`tojupyter_target_html = False`), a link to a section that no label anchors, such as a toctree entry, goes to its notebook: `[No Execute](code_blocks.ipynb)`, not `code_blocks.ipynb#no-execute`. Links to `genindex`, `py-modindex` and `search` become plain text, since no such notebooks exist. With `tojupyter_target_html` they stay links to the website's pages
+  - `tojupyter_target_html` without a `tojupyter_urlpath` still gives relative `.html` links
+- **Anchors for proof, exercise and admonition blocks** (#79, #32, #60). Each sphinx-proof directive, each sphinx-exercise exercise and solution, and each admonition with a `:name:` gets an `<a id='…'></a>` for each of its ids, at the end of the cell before it, so `{prf:ref}`, `{ref}` and `{numref}` links to it land. Unlabelled blocks get anchors for their automatic ids. `prf:proof` blocks have no ids and get none
+- A labelled equation inside a list keeps its anchor
+- `{numref}` links, and sphinx-exercise's `{ref}` to an exercise without a title, are links. They were plain text
+- Spaces at either end of a link's text go outside the link. A solution's title reads `Solution to [Exercise 1](#ex-a)`, not `Solution to[ Exercise 1](#ex-a)`, and an image link whose text ended in a blank line is no longer broken across lines
+- An exercise on a page outside the toctree, which has no number, is titled `Exercise`. The build stopped with `UnboundLocalError`. An exercise's number now goes before its subtitle: `## Exercise 1 (Counting)`, not `##  (Counting)Exercise 1`
+
+### Changed
+- `nbdime` is no longer installed with the package. It moves to the `test` and `dev` extras; only the tests use it
+
+### Testing
+- CI compares each fixture's notebooks with reference notebooks in its `ipynb/` folder, ignoring cell ids, metadata, outputs and the bytes of embedded data (`tests/test_references.py`, #77). `nox -s update-references [-- fixture …]` rewrites the references whose content changed. It replaces `tests/check_diffs.py`, which nothing ran, and `tests/project` is gone
+- Every fixture builds with `-W` on every matrix entry. Sphinx pins are `~=X.Y.0`, and Sphinx 9.2 joins the matrix on Python 3.13
+- `tests/myst_lecture`, a lecture-like fixture with pages in a subfolder, and `tests/anchor_check.py`, which checks every link and anchor in a fixture's notebooks against its HTML build (`tests/test_myst_lecture.py`)
+- `scripts/check_links.py` runs that check on a lecture series' notebooks and HTML build (#80). It runs from a checkout of this repository and isn't part of the package. `research/2026-12-06-v0.8-lecture-build/` has its results for `continuous_time_mcs` and `lecture-python-intro`
+
+### Known limitations
+- A figure, table or code block named with `:name:` gets no anchor, so a `{numref}` to one, which 0.7.0 wrote as plain text, is now a link that goes nowhere in its notebook. `lecture-python-intro` has five, in `networks.ipynb` (#92). One labelled with `(label)=` before it has an anchor
+
 ## [0.7.0] - 2026-12-06
 
 ### Added

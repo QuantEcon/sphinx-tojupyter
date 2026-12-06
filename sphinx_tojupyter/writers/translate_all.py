@@ -54,7 +54,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         self.in_code_block = False  # if False, it means in markdown_cell
         self.in_block_quote = False
         self.block_quote_type = "block-quote"
-        self.in_note = False
+        self.admonitions = []  # [start] in markdown_lines of each open admonition, outermost first
         self.in_attribution = False
         self.in_rubric = False
         self.in_footnote = False
@@ -358,7 +358,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             self.code_lines.append(text)
         elif self.table_builder:
             self.table_builder['line_pending'] += text
-        elif self.in_block_quote or self.in_note:
+        elif self.in_block_quote:
             if self.block_quote_type == "epigraph":
                 self.markdown_lines.append(text.replace("\n", "\n> ")) #Ensure all lines are indented
             else:
@@ -684,6 +684,9 @@ class JupyterTranslator(JupyterCodeTranslator, object):
 
     # title(section)
     def visit_title(self, node):
+        if isinstance(node.parent, nodes.admonition) and not self.is_proof_body(node.parent):
+            self.markdown_lines.append("**")
+            return
         JupyterCodeTranslator.visit_title(self, node)
 
         self.add_markdown_cell()
@@ -698,6 +701,9 @@ class JupyterTranslator(JupyterCodeTranslator, object):
                 "{} ".format("#" * self.section_level))
 
     def depart_title(self, node):
+        if isinstance(node.parent, nodes.admonition) and not self.is_proof_body(node.parent):
+            self.markdown_lines.append("**" + self.sep_paras)
+            return
         if not self.table_builder:
             self.markdown_lines.append(self.sep_paras)
 
@@ -1114,12 +1120,68 @@ class JupyterTranslator(JupyterCodeTranslator, object):
     def depart_literal_block(self, node):
         JupyterCodeTranslator.depart_literal_block(self, node)
 
-    def visit_note(self, node):
-        self.in_note = True
-        self.markdown_lines.append(">**Note**\n>\n>")
+    # ===========
+    # Admonitions
+    # ===========
+    # Each renders as a blockquote whose first line is its bold kind, or the
+    # title of a generic admonition: >**Warning**, >**Custom title**
 
-    def depart_note(self, node):
-        self.in_note = False
+    ADMONITION_LABELS = {
+        "attention": "Attention", "caution": "Caution", "danger": "Danger",
+        "error": "Error", "hint": "Hint", "important": "Important",
+        "note": "Note", "tip": "Tip", "warning": "Warning", "seealso": "See also",
+    }
+
+    @staticmethod
+    def is_proof_body(node):
+        """Whether `node` is the docutils admonition inside a sphinx-proof `prf:proof`.
+
+        sphinx-proof's blocks have their own rendering, without a blockquote.
+        """
+        return type(node.parent).__module__.startswith("sphinx_proof.")
+
+    def visit_admonition(self, node):
+        if self.is_proof_body(node):
+            self.admonitions.append(None)
+            return
+        # a blank line before the blockquote, as after a named admonition's <a id> anchor
+        pending = "".join(self.markdown_lines)
+        if pending and not pending.endswith("\n\n"):
+            self.markdown_lines.append("\n" if pending.endswith("\n") else "\n\n")
+        self.admonitions.append(len(self.markdown_lines))
+        label = self.ADMONITION_LABELS.get(type(node).__name__)
+        if label:
+            self.markdown_lines.append("**{}**{}".format(label, self.sep_paras))
+
+    def depart_admonition(self, node):
+        start = self.admonitions.pop()
+        if start is None:
+            return
+        self.quote_admonition(start)
+        self.markdown_lines.append(self.sep_paras)
+
+    visit_attention = visit_caution = visit_danger = visit_error = visit_admonition
+    visit_hint = visit_important = visit_note = visit_tip = visit_warning = visit_admonition
+    visit_seealso = visit_admonition
+    depart_attention = depart_caution = depart_danger = depart_error = depart_admonition
+    depart_hint = depart_important = depart_note = depart_tip = depart_warning = depart_admonition
+    depart_seealso = depart_admonition
+
+    def quote_admonition(self, start):
+        """Prefix each line of `markdown_lines` from `start` with ``>``."""
+        text = "".join(self.markdown_lines[start:]).strip("\n")
+        quoted = "\n".join(">" + line for line in text.split("\n")) if text else ""
+        self.markdown_lines[start:] = [quoted] if quoted else []
+
+    def quote_open_admonitions(self):
+        """Quote what the open admonitions hold so far, before a cell break.
+
+        A code cell inside an admonition splits it; each part is a blockquote.
+        """
+        for depth in range(len(self.admonitions) - 1, -1, -1):
+            if self.admonitions[depth] is not None:
+                self.quote_admonition(self.admonitions[depth])
+        self.admonitions = [None if start is None else 0 for start in self.admonitions]
 
     def depart_raw(self, node):
         self.markdown_lines.append("\n\n")
@@ -1522,6 +1584,8 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         * append `markdown_lines` to notebook
         * reset `markdown_lines`
         """
+        if self.admonitions:
+            self.quote_open_admonitions()
         line_text = "".join(self.markdown_lines)
         formatted_line_text = self.strip_blank_lines_in_end_of_block(line_text)
         slide_info = {'slide_type': self.slide}

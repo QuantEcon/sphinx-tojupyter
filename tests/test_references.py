@@ -5,7 +5,8 @@ once with the jupyter builder, with warnings as errors, and each notebook it
 writes is compared with the reference at the same path (see references.py for
 what is compared). A change to what goes into a notebook fails here; when the
 change is meant, ``nox -s update-references`` rewrites the references, and the
-pull request says why each one changed.
+pull request says why each one changed. A second build of each fixture writes
+the same bytes.
 """
 import pytest
 
@@ -60,3 +61,35 @@ def test_notebook_matches_reference(fixture, name, built):
     changes = references.diff(generated, reference)
     if changes:
         pytest.fail("{} differs from its reference:\n{}".format(name, changes), pytrace=False)
+
+
+@pytest.mark.parametrize("fixture", FIXTURES)
+def test_a_second_build_writes_the_same_bytes(fixture, built, tmp_path):
+    result, out = built(fixture)
+    assert result.returncode == 0, result.stderr
+    again = tmp_path / "jupyter"
+    second = references.build(fixture, again)
+    assert second.returncode == 0, second.stderr
+    first, rebuilt = references.notebooks(out), references.notebooks(again)
+    assert sorted(first) == sorted(rebuilt)
+    differ = [name for name in first if first[name].read_bytes() != rebuilt[name].read_bytes()]
+    assert differ == [], "notebooks that differ between two builds"
+
+
+def test_comparison_checks_cell_ids(tmp_path):
+    """An id counts, except on a cell whose embedded data the comparison leaves out."""
+    import nbformat
+    from nbformat.v4 import new_markdown_cell, new_notebook
+
+    def write(name, ids):
+        nb = new_notebook()
+        nb.cells = [new_markdown_cell("Text", id=ids[0]),
+                    new_markdown_cell("![x](data:image/png;base64,{})".format(ids[1] * 4), id=ids[1])]
+        path = tmp_path / name
+        nbformat.write(nb, str(path))
+        return path
+
+    reference = write("reference.ipynb", ["aaaa1111", "bbbb2222"])
+    assert references.diff(write("same.ipynb", ["aaaa1111", "bbbb2222"]), reference) == ""
+    assert references.diff(write("text_id.ipynb", ["cccc3333", "bbbb2222"]), reference) != ""
+    assert references.diff(write("data_id.ipynb", ["aaaa1111", "dddd4444"]), reference) == ""

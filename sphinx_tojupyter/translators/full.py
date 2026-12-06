@@ -43,6 +43,19 @@ def is_hard_break(node: nodes.raw) -> bool:
             and isinstance(following, nodes.raw) and following.get("format") == "latex")
 
 
+def is_random_equation_target(target: nodes.target) -> bool:
+    """Whether `target` is for an id myst-parser makes up for a numbered amsmath environment.
+
+    myst-parser labels each one with a new uuid4 on every build, so that it
+    gets a number. Nothing can link to such an id, and an anchor for it would
+    make two builds of the same sources differ. The target stands just before
+    its equation, which holds the id.
+    """
+    block = target.next_node(descend=False, siblings=True)
+    return (isinstance(block, nodes.math_block) and "amsmath" in block["classes"]
+            and target.get("refid") in block["ids"])
+
+
 class JupyterTranslator(JupyterCodeTranslator, object):
     """ Jupyter Translator for Text and Code
     """
@@ -543,13 +556,12 @@ class JupyterTranslator(JupyterCodeTranslator, object):
 
         self.in_math_block = True
 
-        if self.in_list and "label" in node and node["label"]:
-            # remove the line break the list item's paragraph ended with, which
-            # comes before the equation's anchor if visit_target wrote one
-            if self.markdown_lines[-1].startswith("\n<a id="):
-                del self.markdown_lines[-2]
-            else:
-                self.markdown_lines.pop()
+        if self.in_list and self.markdown_lines[-1].startswith("\n<a id="):
+            # the equation's anchor opens with a line break, so remove the one
+            # the list item's paragraph ended with. Without an anchor, as for an
+            # equation whose id myst-parser made random, the break stays: it is
+            # all that keeps the equation off the item's text
+            del self.markdown_lines[-2]
 
         #check for labelled math
         if "label" in node and node["label"]:
@@ -967,6 +979,8 @@ class JupyterTranslator(JupyterCodeTranslator, object):
     def visit_target(self, node):
         if "refid" in node.attributes:
             refid = node.attributes["refid"]
+            if is_random_equation_target(node):
+                return
             self.write_anchors([refid])
 
     # list items

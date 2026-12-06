@@ -112,7 +112,9 @@ these ways. The changelog has the details.
   and `tojupyter_lang_synonyms`.
 - **Reproducible notebooks** (1.0). Notebooks carry no build time, and a cell's
   id comes from its source, so two builds of the same sources write the same
-  bytes and a notebook repository shows only real changes.
+  bytes and a notebook repository shows only real changes. A numbered amsmath
+  environment gets no anchor, since myst-parser gives it a new random id on
+  every build.
 - **Kernel metadata** (1.0). A page's own kernelspec, from its front matter or
   `.ipynb` metadata, wins over `tojupyter_kernels`. A Python kernel's
   `language` is `python`, also where the kernelspec says `python3`, and

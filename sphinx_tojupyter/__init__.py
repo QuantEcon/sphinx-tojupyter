@@ -124,13 +124,38 @@ REMOVED_OPTIONS = {
 }
 
 
+# Old names that still work, each setting its new option unless the project
+# sets the new one too: {old name: new name}
+DEPRECATED_OPTIONS = {
+    "tojuyter_drop_html_raw": "tojupyter_drop_raw_html",
+}
+
+
+def _as_bool(value):
+    """A bool option's value, reading a -D string as Sphinx does."""
+    if isinstance(value, str):
+        return value not in {"0", ""}
+    return bool(value)
+
+
+def _drop_raw_html_default(config):
+    """tojupyter_drop_raw_html when unset: its old name's value, else True."""
+    old = config["tojuyter_drop_html_raw"]
+    return True if old is REMOVED else _as_bool(old)
+
+
 def _warn_removed_options(app, config):
-    """Warn once for each removed option a project sets, in conf.py or with -D."""
+    """Warn once for each removed or renamed option a project sets, in conf.py or with -D."""
     for name, instead in REMOVED_OPTIONS.items():
         if config[name] is not REMOVED:
             logger.warning(
                 "[sphinx-tojupyter] %s has been removed and has no effect: %s",
                 name, instead, type="tojupyter", subtype="removed_option")
+    for old, new in DEPRECATED_OPTIONS.items():
+        if config[old] is not REMOVED:
+            logger.warning(
+                "[sphinx-tojupyter] %s is deprecated: use %s, which it sets",
+                old, new, type="tojupyter", subtype="deprecated_option")
 
 
 def _check_images_embed(app, config):
@@ -168,9 +193,9 @@ def setup(app):
     app.add_config_value("tojupyter_glue_images_urlpath", None, "jupyter")  # Alternative name for clarity
     app.add_config_value("tojupyter_images_embed", None, "env")  # "data-uri" or "attachment": carry image files in the notebooks
     app.add_config_value("tojupyter_latex_macros", None, "jupyter")  # LaTeX macros for MathJax
-    app.add_config_value("tojuyter_drop_html_raw", True, "jupyter")
+    app.add_config_value("tojupyter_drop_raw_html", _drop_raw_html_default, "jupyter", types=bool)
 
-    for name in REMOVED_OPTIONS:
+    for name in list(REMOVED_OPTIONS) + list(DEPRECATED_OPTIONS):
         app.add_config_value(name, REMOVED, "", types=Any)
 
     # Jupyter Directives

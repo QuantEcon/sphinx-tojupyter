@@ -58,7 +58,7 @@ grep "https://example.com/glue/" _build/jupyter_urltest/test_glue_figures.ipynb 
 
 ## Implementation
 
-See `sphinx_tojupyter/writers/translate_all.py`:
+See `sphinx_tojupyter/translators/full.py`:
 - `visit_inline()` / `depart_inline()` - Handle glued text
 - `visit_PendingGlueReference()` / `depart_PendingGlueReference()` - Handle cross-doc refs
 

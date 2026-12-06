@@ -11,8 +11,10 @@ kernelspec:
 
 # `sphinx-tojupyter` Documentation
 
-This sphinx extension can be used to build a collection of
-[Jupyter](http://jupyter.org) notebooks for Sphinx Projects.
+This sphinx extension builds [Jupyter](http://jupyter.org) notebooks from a
+Sphinx project: the `jupyter` builder writes a notebook for each document,
+from RST or MyST sources. It doesn't execute the notebooks, build websites or
+write PDFs. Upgrading from 0.x? See {doc}`migration`.
 
 ```{note}
 It has mainly been written to support the use case of
@@ -21,7 +23,7 @@ domain. Please provide feedback as an issue to this
 [repository](https://github.com/QuantEcon/sphinx-tojupyter).
 ```
 
-**Requires:** Sphinx >= 1.7.2 (for running tests).
+**Requires:** Python >= 3.11 and Sphinx >= 7.0.
 
 One of the main benefits of writing Jupyter notebooks as `RST` files is to simplify
 the task of version control for large projects.
@@ -31,6 +33,7 @@ the task of version control for large projects.
 :maxdepth: 1
 
 installation
+migration
 config-sphinx
 config-extension
 myst-nb

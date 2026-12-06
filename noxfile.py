@@ -229,6 +229,7 @@ def docs(session):
         "docs",
         "docs/_build/html",
         "-W",  # Treat warnings as errors
+        "--keep-going",  # and report every one
     )
     
     session.log(f"✅ Documentation built successfully")

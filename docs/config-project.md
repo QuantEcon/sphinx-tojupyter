@@ -12,38 +12,25 @@ kernelspec:
 (config_project)=
 # Managing Large Projects
 
-Large projects may require different build pathways due to the time required
-for execution of embedded code. This can be done by modifying the `Makefile`
-to accommodate multiple build pathways.
+A project may want notebooks in more than one form: notebooks that link to
+each other, for working locally, and notebooks that link to the website, for
+download from it. Each form can be its own build, with its options changed by
+`-D` and its own output folder.
 
-You may, for example, wish to leave `make jupyter` simply building notebooks
-while setting up an alternative `make` command to target a full `website`
-build.
+For example, with `tojupyter_target_html = True` and a `tojupyter_urlpath` in
+`conf.py` for the download notebooks, a `Makefile` target can build the local
+form:
 
-In the `Makefile` you can add an alternative build target such as:
+```{code-block} make
+BUILDLOCAL = _build/local
 
-```{code-block} bash
-BUILDWEBSITE  = _build/website
+local:
+	@$(SPHINXBUILD) -M jupyter "$(SOURCEDIR)" "$(BUILDLOCAL)" $(SPHINXOPTS) $(O) -D tojupyter_target_html=0
 ```
 
-and then you can modify options (set in the `conf.py` file) using the -D flag.
+This keeps each build's own cache in its folder. See
+{doc}`builders <builders>` for the builder.
 
-```{code-block} bash
-website:
-    @$(SPHINXBUILD) -M jupyter "$(SOURCEDIR)" "$(BUILDWEBSITE)" $(SPHINXOPTS) $(O) -D jupyter_make_site=1 -D jupyter_generate_html=1 -D jupyter_download_nb=1 -D jupyter_execute_notebooks=1 -D jupyter_target_html=1 -D jupyter_images_markdown=0 -D jupyter_html_template="theme/templates/lectures-nbconvert.tpl" -D jupyter_download_nb_urlpath="https://lectures.quantecon.org/"
-```
-
-this will setup a new folder `_build/website` for the new build pathway to
-store resultant files from the options selected. See {doc}`builders <builders>` for further details.
-
-```{note}
-This method also preserves the `sphinx` cache mechanism for each build pathway.
-```
-
-```{warning}
-Issue [#199](https://github.com/QuantEcon/sphinx-tojupyter/issues/199) will
-alter this approach to include all configuration settings in the `conf.py` file
-and then the different pipelines can be switched off in the Makefile which will
-be less error prone.
-```
-
+sphinx-tojupyter doesn't execute notebooks or build websites. Build the
+website with Sphinx's `html` builder or Jupyter Book, and execute notebooks
+with MyST-NB, nbconvert or Jupyter Book: see {doc}`migration`.

@@ -2,15 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.0.0] - Unreleased
+
+sphinx-tojupyter builds Jupyter notebooks and nothing else (#86). The `jupyter` builder no longer executes notebooks, builds websites or writes PDFs, and a project that still sets an option for one of those gets a warning naming it, which says what to use instead. Two builds of the same sources write the same notebooks, and the notebooks' code cells, kernel metadata, admonitions and footnotes are fixed. A project upgrading from 0.6.0, as QuantEcon's lecture series pin, also gets 0.7.0's `tojupyter_images_embed` and 0.8.0's fixes to links and anchors. `docs/migration.md` says what to change.
 
 ### Changed
+- **The modules moved** (#82), for code that imports them: `sphinx_tojupyter.builders.jupyter` is `sphinx_tojupyter.builder`, `writers.jupyter` is `writer`, `directive.jupyter` is `directive`, `writers.utils` is `utils`, and `writers.translate_all` and `writers.translate_code` are `translators.full` and `translators.code`. The extension is still loaded as `sphinx_tojupyter`
 - **In a notebook that MyST-NB reads, the code cells are its `{code-cell}` blocks** (#84, #36, #22), whatever their language, and a `{code-block}` or fenced block is markdown code, whatever `tojupyter_lang_synonyms` says. That covers MyST text notebooks (pages with a `jupytext` header) and `.ipynb` files. Before, the language decided: a `{code-cell} ipython3` block was markdown unless `ipython3` was the default language or a synonym, and a fenced `python` block was a code cell when `python` was one. RST pages, and MyST pages without a `jupytext` header, keep that rule
 - **Two builds of the same sources write the same bytes** (#84). Notebooks no longer record the build time in `metadata.date`, and each cell's id is the first 8 hex digits of the SHA-256 of its source, with `-2`, `-3`, … for repeats, in place of a random id. A cell keeps its id while its source stays the same
 - **Kernel metadata** (#84). A notebook's `kernelspec` is the one in its page's MyST front matter or `.ipynb` metadata, where there is one, and otherwise `tojupyter_kernels`' entry. Its `language` is the kernel's language: `python` for a Python kernel, also where the kernelspec says `python3`, as `tojupyter_kernels`' default does, or names no language. `language_info.name` is set from it
 - **Every admonition is a blockquote led by its bold kind or title** (#84): `>**Warning**`, `>**See also**`, `>**Custom title**`. Only `note` was before; `warning`, `tip` and the other kinds lost their label, and a titled `admonition`'s title became a heading at the current section level. A code cell inside an admonition splits it into two blockquotes, the label in the first. sphinx-proof's `prf:proof` keeps its own rendering
 
+### Documentation
+- **The documentation describes 1.0** (#83, #11). `docs/migration.md` lists each removed option and what replaces it, the one rename (`tojuyter_drop_html_raw` to `tojupyter_drop_raw_html`), and the notebook changes since 0.6. The options page names the options by their real `tojupyter_*` names, with their defaults. It showed sphinxcontrib-jupyter's `jupyter_*` names, which sphinx-tojupyter never read, and options it doesn't have. The coverage and exercise pages, for features sphinx-tojupyter doesn't have, are gone. `docs/config-example.md` is a worked configuration for a lecture series' download notebooks
+- `setup.py` lists Python 3.11, 3.12 and 3.13
+
 ### Testing
+- `tests/test_docs.py` checks that every `tojupyter_*` name in `docs/` and `README.md` is an option sphinx-tojupyter registers, that only the migration page names removed options, that it lists each one, and that no page names an option by its `jupyter_*` spelling
+- `nox -s docs` builds with `-W --keep-going`, so it reports every warning
 - The reference comparison compares cell ids, except on a cell whose embedded data or hashed image name it already leaves out, and a second build of each fixture must write the same bytes (`tests/test_references.py`)
 
 ### Removed

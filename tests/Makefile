@@ -17,12 +17,10 @@ help:
 
 .PHONY: help Makefile test
 
-test: clean jupyter jupyter-project
-	python check_diffs.py
-
-jupyter-project:
-	cd project && rm -rf _build/jupyter
-	cd project/lecture-python-programming.myst && jb build lectures --path-output ../ --builder=custom --custom-builder=jupyter
+# The pytest tests, among them the comparison of each fixture's notebooks
+# with its reference notebooks (test_references.py)
+test:
+	cd .. && python -m pytest -q tests
 
 # Catch-all target: route all unknown targets to Sphinx using the new
 # "make mode" option.  $(O) is meant as a shortcut for $(SPHINXOPTS).

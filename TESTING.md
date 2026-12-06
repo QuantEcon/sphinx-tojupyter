@@ -23,7 +23,9 @@ nox -l
 
 ### Core Testing Sessions
 
-**`tests`** - Run basic tests against multiple Python/Sphinx versions:
+**`tests`** - Run the pytest tests against multiple Python/Sphinx versions. Among them,
+`tests/test_references.py` builds each fixture that keeps reference notebooks with `-W` and
+compares its notebooks with the references (see `tests/README.md`):
 ```bash
 nox -s tests                                    # Run all Python/Sphinx combinations
 nox -s tests-3.11                              # Run Python 3.11 only
@@ -39,6 +41,14 @@ nox -s "tests-3.11(sphinx='8.2')"             # Specific Python + Sphinx version
 nox -s tests-full                              # Tests all features
 nox -s tests-full -- skip-glue                # Skip MyST-NB glue tests
 nox -s tests-full -- skip-proof               # Skip sphinx-proof tests
+```
+
+**`update-references`** - Rebuild the fixtures and rewrite the reference notebooks whose
+content changed. Run it on purpose, after a change to what goes into a notebook, and say in
+the pull request why each reference changed:
+```bash
+nox -s update-references                       # every fixture with references
+nox -s update-references -- base               # only the fixtures named
 ```
 
 **`test-glue`** - Test MyST-NB glue support specifically:

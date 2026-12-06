@@ -49,12 +49,12 @@ setup(
         'nbformat', 
         'nbconvert',
         'dask[distributed]',
-        'nbdime',
     ],
     extras_require={
         'test': [
             'nox>=2024.3.2',
             'pytest>=7.0',
+            'nbdime',
             'myst-parser>=4.0',
             'sphinx-exercise>=1.0',
             'sphinx-proof>=0.3',
@@ -62,6 +62,7 @@ setup(
         'dev': [
             'nox>=2024.3.2',
             'pytest>=7.0',
+            'nbdime',
             'myst-parser>=4.0',
             'sphinx-exercise>=1.0',
             'sphinx-proof>=0.3',

@@ -348,7 +348,6 @@ In both modes:
   gets Sphinx's own `image.not_readable` warning, except a missing `name.*`
   image, about which Sphinx says nothing under the jupyter builder.)
 - `tojupyter_image_urlpath` no longer applies to embedded images.
-- The `jupyterpdf` builder is unaffected.
 
 Unset, `None`, `False` and `""` (and `false`, `no`, `off` or `null` in a Jupyter
 Book `_config.yml`) all mean off. Any other value, `True` included, warns (type

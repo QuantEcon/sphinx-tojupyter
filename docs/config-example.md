@@ -158,9 +158,6 @@ jupyter_ignore_skip_test = True
 # Location of template folder for coverage reports
 jupyter_template_coverage_file_path = False
 
-# latex template specific to your website needs
-jupyter_latex_template = ""
-
 #force markdown image inclusion
 jupyter_images_markdown = True
 

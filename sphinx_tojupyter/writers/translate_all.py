@@ -1144,7 +1144,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         if self.is_proof_body(node):
             self.admonitions.append(None)
             return
-        # an <a id> line before the blockquote needs a blank line after it
+        # a blank line before the blockquote, as after a named admonition's <a id> anchor
         pending = "".join(self.markdown_lines)
         if pending and not pending.endswith("\n\n"):
             self.markdown_lines.append("\n" if pending.endswith("\n") else "\n\n")

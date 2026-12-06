@@ -13,6 +13,9 @@ Run with specific Sphinx version:
 
 List all sessions:
     nox -l
+
+Rewrite the reference notebooks after a change to what goes into a notebook:
+    nox -s update-references
 """
 import nox
 
@@ -22,6 +25,14 @@ DEFAULT_PYTHON = "3.11"
 
 # Sphinx versions to test against
 SPHINX_VERSIONS = ["7.4", "8.2"]
+
+# The Sphinx extensions the fixtures in tests/ use
+EXTENSIONS = [
+    "myst-parser>=4.0",
+    "myst-nb>=1.0",
+    "sphinx-exercise>=1.0",
+    "sphinx-proof>=0.3",
+]
 
 nox.options.reuse_existing_virtualenvs = True
 nox.options.sessions = ["tests", "lint"]
@@ -49,20 +60,12 @@ def tests(session, sphinx):
         import os
         os.unlink(constraints_file)
 
-    # The pytest tests: the builder's exit status (#69) and tojupyter_images_embed (#71)
-    session.install("pytest")
-    session.run("python", "-m", "pytest", "-q", "tests/test_exit_status.py", "tests/test_images_embed.py",
+    # The pytest tests, among them tests/test_references.py, which builds each
+    # fixture that keeps reference notebooks (tests/base) with -W and compares
+    # its notebooks with the references
+    session.install("pytest", "nbdime")
+    session.run("python", "-m", "pytest", "-q", "tests",
                 env={"PYTHONDONTWRITEBYTECODE": "1"})
-
-    # Run basic tests
-    session.run(
-        "python", "-m", "sphinx",
-        "-b", "jupyter",
-        "-W",  # Treat warnings as errors
-        "tests/base",
-        "tests/base/_build/jupyter",
-        env={"PYTHONDONTWRITEBYTECODE": "1"}
-    )
 
     session.log("✅ Basic tests passed")
 
@@ -81,24 +84,9 @@ def tests_full(session):
     - sphinx-exercise
     - sphinx-proof
     """
-    session.install(
-        "sphinx>=8.0",
-        "myst-parser>=4.0",
-        "myst-nb>=1.0",
-        "sphinx-exercise>=1.0",
-        "sphinx-proof>=0.3",
-    )
-    session.install("-e", ".", "pytest")
-    
-    # Test base functionality
-    session.log("Testing base functionality...")
-    session.run(
-        "python", "-m", "sphinx",
-        "-b", "jupyter",
-        "tests/base",
-        "tests/base/_build/jupyter",
-    )
-    
+    session.install("sphinx>=8.0", *EXTENSIONS)
+    session.install("-e", ".", "pytest", "nbdime")
+
     # Test glue support (MyST-NB)
     if session.posargs and "skip-glue" not in session.posargs:
         session.log("Testing MyST-NB glue support...")
@@ -119,11 +107,30 @@ def tests_full(session):
             "tests/sphinx_proof/_build/jupyter",
         )
 
-    # The pytest tests, here on Linux, macOS and Windows
+    # The pytest tests, here on Linux, macOS and Windows; tests/test_references.py
+    # builds tests/base and compares its notebooks with the references
     session.log("Running the pytest tests...")
-    session.run("python", "-m", "pytest", "-q", "tests/test_exit_status.py", "tests/test_images_embed.py")
-    
+    session.run("python", "-m", "pytest", "-q", "tests")
+
     session.log("✅ Full test suite passed")
+
+
+@nox.session(python=DEFAULT_PYTHON, name="update-references")
+def update_references(session):
+    """
+    Rebuild every fixture that keeps reference notebooks and rewrite them.
+
+    Run this on purpose, after a change to what goes into a notebook; the
+    pull request then says why each reference changed. Only references whose
+    content changed are rewritten. Name fixtures to rebuild only those; naming
+    one with no references yet creates its ipynb/ folder:
+
+        nox -s update-references
+        nox -s update-references -- base
+    """
+    session.install("sphinx>=8.0", *EXTENSIONS)
+    session.install("-e", ".", "nbdime")
+    session.run("python", "tests/references.py", *session.posargs)
 
 
 @nox.session(python=DEFAULT_PYTHON)

@@ -19,7 +19,7 @@ sphinx-tojupyter builds Jupyter notebooks and nothing else (#86). The `jupyter` 
 - `AGENTS.md` holds the instructions for agents and contributors, and `.github/copilot-instructions.md`, where GitHub Copilot reads instructions, points to it. `TESTING.md`, `TESTING_QUANTECON.md` and `tests/README.md` describe the current nox sessions and CI jobs, and how to build a QuantEcon lecture series and check its links (#83)
 
 ### Testing
-- `tests/test_docs.py` checks that every `tojupyter_*` name in `docs/` and `README.md` is an option sphinx-tojupyter registers, that only the migration page names removed options, that it lists each one, and that no page names an option by its `jupyter_*` spelling
+- `tests/test_docs.py` checks that every `tojupyter_*` name in `docs/` and `README.md` is an option sphinx-tojupyter registers, that only the migration page names removed options, that it lists each one, and that no page names an option by its `jupyter_*` spelling. It also checks that, beside the removed and deprecated options, `setup()` registers exactly the seventeen options a project can set
 - `nox -s docs` builds with `-W --keep-going`, so it reports every warning
 - `tests/test_instructions.py` checks that `.github/copilot-instructions.md` is a one-line pointer to `AGENTS.md`, and that the repository paths, files and nox sessions that `AGENTS.md`, `TESTING.md`, `TESTING_QUANTECON.md` and `tests/README.md` name in backticks exist
 - The reference comparison compares cell ids, except on a cell whose embedded data or hashed image name it already leaves out, and a second build of each fixture must write the same bytes (`tests/test_references.py`)
@@ -29,6 +29,7 @@ sphinx-tojupyter builds Jupyter notebooks and nothing else (#86). The `jupyter` 
 - **The `jupyter` builder no longer builds websites** (#81, #1). Build them with Jupyter Book or Sphinx's `html` builder. `tojupyter_make_site`, `tojupyter_generate_html`, `tojupyter_html_template`, `tojupyter_theme`, `tojupyter_theme_path` and `tojupyter_nextprev_ignore` have no effect. The `html/` folder and the notebooks' `next_doc` and `prev_doc` metadata are no longer written
 - **The `jupyter` builder writes one set of notebooks.** `tojupyter_download_nb`, which wrote a second set to `_downloads/`, has no effect. So do `tojupyter_download_nb_urlpath` and `tojupyter_download_nb_image_urlpath`: set the notebooks' links and images with `tojupyter_urlpath` and `tojupyter_image_urlpath`. Each of these options warns as removed, as above
 - **PDF output goes** (#81, #2). The `jupyterpdf` builder is removed: convert notebooks with nbconvert, or build a PDF with Jupyter Book. `tojupyter_target_pdf`, `tojupyter_template_path`, `tojupyter_latex_template`, `tojupyter_latex_template_book`, `tojupyter_bib_file` and every `tojupyter_pdf_*` option warn as removed. `nbconvert` is no longer installed with the package
+- **`SPHINX_VERSION` is no longer a config value** (#81). `setup()` registered it, but nothing read it. Sphinx ignores an unregistered name in `conf.py`, so a project that sets it builds as before
 
 ### Deprecated
 - **`tojuyter_drop_html_raw` is now `tojupyter_drop_raw_html`** (#81). The old, misspelled name still works: it sets `tojupyter_drop_raw_html`, unless the project sets that too, and warns once with type `tojupyter.deprecated_option`

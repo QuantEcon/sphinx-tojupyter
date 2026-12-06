@@ -1,9 +1,11 @@
 """The instructions for agents and contributors match the repository (#83 S2).
 
 ``AGENTS.md`` holds them, and ``copilot-instructions.md`` is a one-line pointer
-to it. Every repository path that ``AGENTS.md`` and the testing documents name
-exists, and so does every file they name by itself, at the root or beside the
-document, and every ``nox -s`` session they name is one ``noxfile.py`` defines.
+to it. In ``AGENTS.md`` and the testing documents, every path in backticks that
+starts at one of the repository's folders exists, and so does every file named
+by itself in backticks, at the root or beside the document. Every session they
+name, after ``nox -s`` or in the first column of a table, is one ``noxfile.py``
+defines.
 """
 import ast
 import re
@@ -22,6 +24,9 @@ NAME = re.compile(r"`([\w-]+\.(?:md|py|yml))`")
 # files of a fixture or a lecture series, not of this repository
 NOT_OURS = {"conf.py", "_config.yml", "environment.yml"}
 SESSION = re.compile(r"nox -s \"?([\w.-]+)")
+# the names in backticks in the first column of a table row
+TABLE_ROW = re.compile(r"^\| *(`[^|]*)\|", re.MULTILINE)
+BACKTICKED = re.compile(r"`([\w.-]+)`")
 
 
 def sessions():
@@ -31,8 +36,9 @@ def sessions():
         if not isinstance(node, ast.FunctionDef):
             continue
         for decorator in node.decorator_list:
-            if isinstance(decorator, ast.Call) and ast.unparse(decorator.func) == "nox.session":
-                given = [k.value.value for k in decorator.keywords if k.arg == "name"]
+            call = isinstance(decorator, ast.Call)
+            if ast.unparse(decorator.func if call else decorator) == "nox.session":
+                given = [k.value.value for k in decorator.keywords if k.arg == "name"] if call else []
                 names.add(given[0] if given else node.name)
     return names
 
@@ -60,5 +66,9 @@ def test_named_paths_exist(document):
 @pytest.mark.parametrize("document", DOCUMENTS)
 def test_named_sessions_exist(document):
     text = (ROOT / document).read_text(encoding="utf-8")
-    named = {re.sub(r"-3\.\d+$", "", name) for name in SESSION.findall(text)}
+    named = SESSION.findall(text)
+    if document == "TESTING.md":
+        # its table of sessions
+        named += [name for cell in TABLE_ROW.findall(text) for name in BACKTICKED.findall(cell)]
+    named = {re.sub(r"-3\.\d+$", "", name) for name in named}
     assert named - sessions() == set()

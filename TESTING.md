@@ -19,12 +19,12 @@ and reuses it on the next run.
 | `tests-3.11`, `tests-3.12`, `tests-3.13` | Run every pytest test in `tests/`, once for each Sphinx version in `SPHINX_VERSIONS` (7.4, 8.2, 9.2), with the latest patch release of that version and the extensions the fixtures use. Sphinx 9.2 needs Python 3.13, so its session is skipped on 3.11 and 3.12. `nox -s tests` runs them all. |
 | `tests-full` | Run every pytest test with the latest Sphinx and extensions, on the Python that runs nox. |
 | `update-references` | Rebuild the fixtures and rewrite the reference notebooks whose content changed: see `tests/README.md`. |
-| `lint` | flake8 on `sphinx_tojupyter/`, for syntax errors and undefined names only (`E9,F63,F7,F82`), and a check that the package imports. |
+| `lint` | flake8 on `sphinx_tojupyter/` with only the checks `E9,F63,F7,F82` (syntax errors, undefined names, and a few other mistakes that fail at run time), and a check that the package imports. |
 | `docs` | Build `docs/` to `docs/_build/html` with `-W --keep-going`, so that any warning fails the build and every warning is reported. |
 | `test-glue` | Build `tests/glue` with `-W` and check that its notebooks are written. |
 | `test-proof` | Build `tests/sphinx_proof` with `-W` and check that its notebooks are written. |
 | `build-package` | Build the sdist and wheel, and run `twine check` on them. |
-| `dev-install` | Make `.nox/dev-install`, an environment with the package installed editable, the extensions and JupyterLab. |
+| `dev-install` | Make `.nox/dev-install`, an environment with the package installed editable, myst-parser, myst-nb, sphinx-exercise, sphinx-proof, sphinx-book-theme and JupyterLab. |
 | `check-manifest` | Run `check-manifest`. |
 | `clean` | Delete `_build`, `__pycache__`, `.pytest_cache`, `build`, `dist`, `*.egg-info` and `.nox`. |
 
@@ -43,12 +43,12 @@ pip install -e . pytest nbdime myst-parser myst-nb sphinx-exercise sphinx-proof 
 python -m pytest tests/test_references.py -v
 ```
 
-A test file whose extension is missing skips, so a run without every package
-can pass while checking less.
+Without them, some test files skip, so the run checks less, and
+`tests/test_references.py` fails.
 
 ## What CI runs
 
-`.github/workflows/ci.yml` runs on every pull request and every push to `main`:
+`.github/workflows/ci.yml` runs on every pull request to `main` and every push to it:
 
 | Job | Session | Where |
 |---|---|---|

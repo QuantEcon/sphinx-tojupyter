@@ -2,15 +2,15 @@
 
 The fixtures under `tests/` are small. To see what a version of this package
 does to a real lecture series, build the series' notebooks with it and check
-their links with `scripts/check_links.py`. #80 checked `continuous_time_mcs` and
-`lecture-python-intro` this way for 0.8.0, and #85 checks `lecture-python-intro`
-for 1.0. `research/2026-12-06-v0.8-lecture-build/` holds the 0.8.0 results and
-the exact packages used.
+their links with `scripts/check_links.py`. The release tasks check
+`continuous_time_mcs` and `lecture-python-intro`;
+`research/2026-12-06-v0.8-lecture-build/` holds their results for 0.8.0 and the
+exact packages used.
 
 ## Build the series as its CI does
 
-A series builds with Jupyter Book, from `lectures/`, as its
-`.github/workflows/ci.yml` shows.
+A series builds with Jupyter Book, from its `lectures/` folder, as the series'
+own CI workflow shows.
 
 1. Clone the series, and note the commit.
 2. Install the packages its `environment.yml` pins, then this checkout in place
@@ -20,9 +20,10 @@ A series builds with Jupyter Book, from `lectures/`, as its
    pip install -e /path/to/sphinx-tojupyter
    ```
 
-3. Copy `lectures/` and, in the copy's `_config.yml`, set
-   `execute: execute_notebooks:` to `"off"`. Change nothing else.
-4. Build the notebooks and the HTML:
+3. Copy the series' `lectures/` folder into an empty working folder and, in the
+   copy's `_config.yml`, set `execute: execute_notebooks:` to `"off"`. Change
+   nothing else.
+4. From the working folder, build the notebooks and the HTML from the copy:
 
    ```bash
    jb build lectures --path-output ./ --builder=custom --custom-builder=jupyter
@@ -49,8 +50,8 @@ python /path/to/sphinx-tojupyter/scripts/check_links.py _build/jupyter _build/ht
 `--urlpath` is the `tojupyter_urlpath` that the series' `_config.yml` sets under
 `sphinx: config:`, such as `https://intro.quantecon.org/`. The script reports:
 
-- a link into the website that isn't `<urlpath><page path>.html#id` for a page
-  and id the HTML build has, or a file of the build;
+- a link into the website that isn't `<urlpath><page path>.html`, with or
+  without `#id`, for a page (and id) the HTML build has, or a file of the build;
 - a `](#id)` link with no target in its notebook;
 - a relative link to a notebook or file that doesn't exist, or to an id the
   notebook has no anchor for;

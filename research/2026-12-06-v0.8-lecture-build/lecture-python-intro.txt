@@ -1,0 +1,6 @@
+networks.ipynb: [Fig. 50.2](#poverty-trap-2): in-notebook link: no anchor with this id
+networks.ipynb: [Fig. 50.2](#poverty-trap-2): in-notebook link: no anchor with this id
+networks.ipynb: [Fig. 50.1](#poverty-trap-1): in-notebook link: no anchor with this id
+networks.ipynb: [Fig. 50.2](#poverty-trap-2): in-notebook link: no anchor with this id
+networks.ipynb: [Fig. 50.3](#poverty-trap-weighted): in-notebook link: no anchor with this id
+63 notebooks, 1135 links, 5 problems

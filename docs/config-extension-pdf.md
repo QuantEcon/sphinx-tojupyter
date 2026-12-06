@@ -100,3 +100,54 @@ jupyter_pdf_excludepatterns = ["index", "404", "search"]
 This can be useful for make site when pdf construction is part of
 a broader project that supports html targets.
 
+## Executing notebooks for the PDF
+
+The `jupyterpdf` builder executes the notebooks it converts. These options control that execution. The `jupyter` builder no longer executes notebooks: execute them with myst-nb (`nb_execution_mode`), nbconvert or Jupyter Book.
+
+### jupyter_dependency_lists
+
+Dependency of notebooks on other notebooks for execution can also
+be added to the configuration file above in the form of a dictionary.
+The key/value pairs will contain the names of the notebook files.
+
+`conf.py` usage:
+
+```python
+# add your dependency lists here
+jupyter_dependency_lists = {
+   'python_advanced_features' : ['python_essentials','python_oop'],
+   'discrete_dp' : ['dp_essentials'],
+}
+```
+
+### jupyter_number_workers
+
+Specify the number cores to use with dask
+
+
+
+
+
+|Values|
+|:--------------------------------------------------------------------------------------------------:|
+|Integer (|**|default|**| = 1)|
+
+`conf.py` usage:
+
+> jupyter_number_workers = 4
+
+### jupyter_threads_per_worker
+
+Specify the number of threads per worker for dask
+
+
+
+
+
+|Values|
+|:--------------------------------------------------------------------------------------------------:|
+|Integer (|**|default|**| = 1)|
+
+`conf.py` usage:
+
+> jupyter_threads_per_worker = 1

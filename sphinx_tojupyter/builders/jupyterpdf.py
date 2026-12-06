@@ -75,10 +75,8 @@ class JupyterPDFBuilder(Builder):
         if "tojupyter_number_workers" in self.config:
             self.n_workers = self.config["tojupyter_number_workers"]
 
-        ## check if flags are unset. Give a warning
-        if ("tojupyter_execute_notebooks" in self.config and self.config['tojupyter_execute_notebooks'] is False) or "tojupyter_execute_notebooks" not in self.config:
-            self.config['tojupyter_execute_notebooks'] = True
-            self.logger.info("execution of notebooks is mandatory for pdf conversion, so setting it on for pdf builder.")
+        # PDF conversion always executes the notebooks (see write_doc), whatever
+        # the removed option tojupyter_execute_notebooks says
 
         if ("tojupyter_target_pdf" in self.config and self.config['tojupyter_target_pdf'] is False) or "tojupyter_target_pdf" not in self.config:
             self.config['tojupyter_target_pdf'] = True
@@ -164,9 +162,8 @@ class JupyterPDFBuilder(Builder):
         # copy all static files
         self.logger.info(bold("copying static files... "), nonl=True)
         ensuredir(os.path.join(self.outdir, '_static'))
-        if (self.config["tojupyter_execute_notebooks"]):
-            self.logger.info(bold("copying static files to executed folder... \n"), nonl=True)
-            ensuredir(os.path.join(self.executed_notebook_dir, '_static'))
+        self.logger.info(bold("copying static files to executed folder... \n"), nonl=True)
+        ensuredir(os.path.join(self.executed_notebook_dir, '_static'))
 
 
         # excluded = Matcher(self.config.exclude_patterns + ["**/.*"])
@@ -178,8 +175,7 @@ class JupyterPDFBuilder(Builder):
                     .format(entry))
             else:
                 copy_asset(entry, os.path.join(self.outdir, "_static"))
-                if (self.config["tojupyter_execute_notebooks"]):
-                    copy_asset(entry, os.path.join(self.executed_notebook_dir, "_static"))
+                copy_asset(entry, os.path.join(self.executed_notebook_dir, "_static"))
         self.logger.info("done")
         self.copy_static_folder_to_subfolders(self.executedir, True)
 

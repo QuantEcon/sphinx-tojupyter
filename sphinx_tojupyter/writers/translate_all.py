@@ -608,7 +608,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         self.table_builder['line_pending'] += "|"
 
     def visit_raw(self, node):
-        if self.tojuyter_drop_html_raw:
+        if self.tojupyter_drop_raw_html:
             if node.attributes['format'] == 'html':
                 raise nodes.SkipNode
 

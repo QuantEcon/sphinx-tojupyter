@@ -10,6 +10,9 @@ All notable changes to this project will be documented in this file.
 - **The `jupyter` builder writes one set of notebooks.** `tojupyter_download_nb`, which wrote a second set to `_downloads/`, has no effect. So do `tojupyter_download_nb_urlpath` and `tojupyter_download_nb_image_urlpath`: set the notebooks' links and images with `tojupyter_urlpath` and `tojupyter_image_urlpath`. Each of these options warns as removed, as above
 - **PDF output goes** (#81, #2). The `jupyterpdf` builder is removed: convert notebooks with nbconvert, or build a PDF with Jupyter Book. `tojupyter_target_pdf`, `tojupyter_template_path`, `tojupyter_latex_template`, `tojupyter_latex_template_book`, `tojupyter_bib_file` and every `tojupyter_pdf_*` option warn as removed. `nbconvert` is no longer installed with the package
 
+### Deprecated
+- **`tojuyter_drop_html_raw` is now `tojupyter_drop_raw_html`** (#81). The old, misspelled name still works: it sets `tojupyter_drop_raw_html`, unless the project sets that too, and warns once with type `tojupyter.deprecated_option`
+
 ## [0.8.0] - 2026-12-06
 
 Fixes to notebook links and anchors for QuantEcon lecture series, with no option added or removed (#80).

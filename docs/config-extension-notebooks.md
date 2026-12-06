@@ -372,6 +372,26 @@ sphinx:
     tojupyter_images_embed: data-uri
 ```
 
+## tojupyter_drop_raw_html
+
+Leave out `raw` blocks whose format is `html`, such as `.. raw:: html` in
+reStructuredText or a `{raw} html` directive in MyST.
+
+|Values|
+|:----:|
+|True (**default**)|
+|False|
+
+`conf.py` usage:
+
+```python
+tojupyter_drop_raw_html = False
+```
+
+Its old, misspelled name `tojuyter_drop_html_raw` still works: it sets
+`tojupyter_drop_raw_html`, unless that is set too, and warns once. The
+warning's type is `tojupyter.deprecated_option`.
+
 ## jupyter_dependencies
 
 Specify file or directory level dependencies

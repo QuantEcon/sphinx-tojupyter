@@ -636,7 +636,8 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         refid = node.attributes['refid']
         ids = node.astext()
         if self.tojupyter_target_html:
-            link = "<sup><a href=#{} id={}-link>[{}]</a></sup>".format(refid, refid, ids)
+            # an anchor for the footnote's link back here, as in the HTML build
+            link = "<sup><a id='{}-link'></a>[[{}]](#{})</sup>".format(refid, ids, refid)
         else:
             link = "<sup>[{}](#{})</sup>".format(ids, refid)
         self.markdown_lines.append(link)
@@ -1081,10 +1082,12 @@ class JupyterTranslator(JupyterCodeTranslator, object):
                 id_text += "{} ".format(id_)
             else:
                 id_text = id_text[:-1]
+            # markdown, not an HTML block, so that markdown in the footnote renders
             if self.tojupyter_target_html:
-                self.markdown_lines.append("<p><a id={} href=#{}-link><strong>[{}]</strong></a> ".format(id_text, id_text, node.astext()))
+                label = "**[[{}]](#{}-link)**".format(node.astext(), id_text)
             else:
-                self.markdown_lines.append("<a id='{}'></a>\n**[{}]** ".format(id_text, node.astext()))
+                label = "**[{}]**".format(node.astext())
+            self.markdown_lines.append("<a id='{}'></a>\n{} ".format(id_text, label))
             raise nodes.SkipNode
         if self.in_citation:
             self.markdown_lines.append(r"\[")

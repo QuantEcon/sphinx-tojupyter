@@ -5,7 +5,7 @@
 project = "images-embed"
 master_doc = "index"
 extensions = ["sphinx_tojupyter"]
-exclude_patterns = ["_build"]
+exclude_patterns = ["_build", "ipynb"]
 
 tojupyter_static_file_path = ["_static"]
 tojupyter_image_urlpath = "https://example.org/_static/"

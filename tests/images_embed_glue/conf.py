@@ -5,7 +5,7 @@
 project = "images-embed-glue"
 master_doc = "index"
 extensions = ["myst_nb", "sphinx_tojupyter"]
-exclude_patterns = ["_build"]
+exclude_patterns = ["_build", "ipynb"]
 nb_execution_mode = "off"
 
 tojupyter_images_markdown = True

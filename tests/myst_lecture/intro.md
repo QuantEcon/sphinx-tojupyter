@@ -97,3 +97,7 @@ P = expm(Q)
 - {ref}`intro to sub solution <ergodicity-sol-2>`
 - {doc}`intro to index page <index>`
 - The solution in {eq}`intro-sol` comes from a list.
+- {numref}`intro numref to dotted page figure (Fig. %s) <fwd-flow>`
+- {numref}`intro numref to dotted page table (Table %s) <fwd-rates>`
+- {numref}`intro numref to dotted page listing (Listing %s) <fwd-euler>`
+- {ref}`intro to dotted page figure <fwd-flow>`

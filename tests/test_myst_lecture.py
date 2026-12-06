@@ -199,6 +199,93 @@ def test_exercise_with_no_number_is_titled_exercise(tmp_path):
     assert "ex-b" in anchor_check.anchors(nb)
 
 
+FIGURES_IN_OUTPUTS = """\
+---
+jupytext:
+  text_representation:
+    extension: .md
+    format_name: myst
+kernelspec:
+  display_name: Python 3
+  language: python
+  name: python3
+---
+# Figures
+
+A figure named in a cell's metadata sits in the cell's output.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: A plotted figure
+    name: fig-cell
+---
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots()
+ax.plot([1, 2, 3])
+plt.show()
+```
+
+```{code-cell} ipython3
+from myst_nb import glue
+glue("plot", fig, display=False)
+```
+
+```{glue:figure} plot
+:name: fig-glue
+
+The same figure, glued
+```
+
+See {numref}`fig-cell`, {numref}`fig-glue` and {ref}`the plotted figure <fig-cell>`.
+"""
+
+
+def test_figures_named_in_cell_metadata_or_glued_have_anchors(tmp_path):
+    # Executed, as the series' CI builds them: {numref} and {ref} to these
+    # figures resolve to links, which need an anchor in the notebook. A
+    # figure in a cell's output gets it before the cell, since the builder
+    # skips outputs.
+    pytest.importorskip("matplotlib")
+    pytest.importorskip("ipykernel")
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "conf.py").write_text(
+        'extensions = ["myst_nb", "sphinx_tojupyter"]\n'
+        'numfig = True\n'
+        'nb_execution_mode = "force"\n'
+        'tojupyter_lang_synonyms = ["ipython3"]\n')
+    (src / "index.md").write_text(FIGURES_IN_OUTPUTS)
+    out = tmp_path / "out"
+    cmd = [sys.executable, "-m", "sphinx", "-q", "-W", "-b", "jupyter", str(src), str(out)]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    nb = anchor_check.read_notebooks(out)["index.ipynb"]
+    assert ("Fig. 1", "#fig-cell") in anchor_check.links(nb)
+    assert ("Fig. 2", "#fig-glue") in anchor_check.links(nb)
+    assert ("the plotted figure", "#fig-cell") in anchor_check.links(nb)
+    found = anchor_check.check(out)
+    assert found == [], "\n".join(map(str, found))
+    written = anchor_check.ANCHOR.findall(anchor_check.markdown(nb))
+    assert sorted(a for a in written if a.startswith("fig-")) == ["fig-cell", "fig-glue"]
+    plotted = next(i for i, cell in enumerate(nb.cells)
+                   if cell.cell_type == "code" and "plt.subplots" in cell.source)
+    assert "<a id='fig-cell'></a>" in nb.cells[plotted - 1].source
+
+
+@pytest.mark.parametrize("config", ["website", "relative"])
+def test_each_anchor_is_written_once(config, built):
+    # A block labelled with (label)= has its label's anchor from its target;
+    # anchoring the block by its ids must not write that anchor again
+    for name, nb in anchor_check.read_notebooks(built(config)).items():
+        written = anchor_check.ANCHOR.findall(anchor_check.markdown(nb))
+        twice = sorted({ident for ident in written if written.count(ident) > 1})
+        assert twice == [], "{}: {}".format(name, twice)
+    nb = anchor_check.read_notebooks(built(config))["sub/kolmogorov.fwd.ipynb"]
+    assert "fwd-flow-labelled" in anchor_check.anchors(nb)
+
+
 @pytest.mark.parametrize("config", ["website", "relative"])
 def test_code_cells_and_validity(config, built):
     # also part of test_no_problems_but_known_defects; here on their own, so

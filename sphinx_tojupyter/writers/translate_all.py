@@ -611,6 +611,10 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         if self.tojupyter_drop_raw_html:
             if node.attributes['format'] == 'html':
                 raise nodes.SkipNode
+        # Raw LaTeX, such as a \newpage for a PDF build, is not notebook text
+        formats = node.attributes['format'].split()
+        if 'latex' in formats and 'html' not in formats:
+            raise nodes.SkipNode
 
 
     def visit_rubric(self, node):

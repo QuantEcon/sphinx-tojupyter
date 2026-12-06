@@ -294,5 +294,12 @@ def test_code_cells_and_validity(config, built):
              if p.reason.startswith(("invalid notebook", "a {code-cell}"))]
     assert found == [], "\n".join(map(str, found))
     nbs = anchor_check.read_notebooks(built(config))
-    blocks = anchor_check.code_cell_blocks((FIXTURE / "intro.md").read_text(encoding="utf-8"))
-    assert len(blocks) == 1 and sum(c.cell_type == "code" for c in nbs["intro.ipynb"].cells) >= 1
+    # #84 S1: in a MyST-NB notebook the {code-cell} blocks are the code cells,
+    # in order, and {code-block} and fenced blocks stay markdown
+    for name, nb in nbs.items():
+        source = (FIXTURE / (name[:-len(".ipynb")] + ".md")).read_text(encoding="utf-8")
+        code = [cell.source.strip() for cell in nb.cells if cell.cell_type == "code"]
+        assert code == anchor_check.code_cell_blocks(source), name
+    intro = "".join(cell.source for cell in nbs["intro.ipynb"].cells if cell.cell_type == "markdown")
+    assert "```python\nfrom scipy.linalg import expm\n```" in intro
+    assert "```python\nP = expm(Q)\n```" in intro

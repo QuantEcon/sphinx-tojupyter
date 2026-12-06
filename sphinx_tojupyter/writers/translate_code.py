@@ -41,6 +41,7 @@ class JupyterCodeTranslator(docutils.nodes.GenericNodeVisitor):
         self.tojupyter_drop_solutions = builder.config["tojupyter_drop_solutions"]
         self.tojupyter_drop_tests = builder.config["tojupyter_drop_tests"]
         self.tojupyter_lang_synonyms = builder.config["tojupyter_lang_synonyms"]
+        self.notebook_source = self.is_notebook_source(builder, document)
         self.tojupyter_target_html = builder.config["tojupyter_target_html"]
         self.tojupyter_image_urlpath = builder.tojupyter_image_urlpath
         self.tojupyter_images_markdown = builder.config["tojupyter_images_markdown"]
@@ -207,7 +208,15 @@ class JupyterCodeTranslator(docutils.nodes.GenericNodeVisitor):
         # If the cell being processed contains code written in a language other than the one that
         # was specified as the default language, do not create a code block for it - turn it into
         # markup instead.
-        if self.nodelang != self.langTranslator.translate(self.lang):
+        if self.notebook_source:
+            # A notebook read by MyST-NB says which blocks are code: its
+            # {code-cell} blocks, whatever their language. A {code-block} or
+            # fenced block in it is text, whatever tojupyter_lang_synonyms says.
+            if self.is_nb_code_cell_source(node):
+                self.output_cell_type = JupyterOutputCellGenerators.CODE
+            else:
+                self.output_cell_type = JupyterOutputCellGenerators.MARKDOWN
+        elif self.nodelang != self.langTranslator.translate(self.lang):
             if self.nodelang in self.tojupyter_lang_synonyms:
                 pass
             else:
@@ -276,6 +285,31 @@ class JupyterCodeTranslator(docutils.nodes.GenericNodeVisitor):
     # ===================
     #  general methods
     # ===================
+    @staticmethod
+    def is_notebook_source(builder, document):
+        """Whether MyST-NB read this document as a notebook.
+
+        That is a .ipynb file, a MyST text notebook (MyST-NB records a
+        `source_map` for each one it reads), or any document with a MyST-NB
+        code cell. A MyST page that is not a notebook has none of these.
+        """
+        docname = getattr(builder, "docname", None)
+        if docname is not None:
+            if "source_map" in builder.env.metadata.get(docname, {}):
+                return True
+            if str(builder.env.doc2path(docname)).endswith(".ipynb"):
+                return True
+        return any(node.get("nb_element") == "cell_code"
+                   for node in document.findall(docutils.nodes.container))
+
+    @staticmethod
+    def is_nb_code_cell_source(node):
+        """Whether a literal block is the source of a MyST-NB code cell."""
+        parent = node.parent
+        return (isinstance(parent, docutils.nodes.container)
+                and (parent.get("nb_element") == "cell_code_source"
+                     or "cell_input" in parent["classes"]))
+
     @staticmethod
     def strip_blank_lines_in_end_of_block(line_text):
         lines = line_text.split("\n")

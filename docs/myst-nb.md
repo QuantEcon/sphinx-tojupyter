@@ -28,6 +28,26 @@ nb_execution_mode = "cache"  # or "auto" or "force"
 nb_execution_timeout = 60
 ```
 
+## Code cells
+
+In a notebook that MyST-NB reads, a MyST text notebook (a page with a `jupytext` header) or a `.ipynb` file, the notebook's code cells are its `{code-cell}` blocks, whatever their language. A `{code-block}` or a fenced block in it is markdown code, whatever `tojupyter_lang_synonyms` says, as MyST-NB itself only runs `{code-cell}` blocks:
+
+````markdown
+```{code-cell} ipython3
+x = 1  # a code cell
+```
+
+```{code-block} python
+y = 2  # markdown code
+```
+
+```python
+z = 3  # markdown code
+```
+````
+
+In RST pages, and in MyST pages without a `jupytext` header, a block is a code cell when its language is `tojupyter_default_lang` or one of `tojupyter_lang_synonyms`, and markdown code otherwise.
+
 ## Glue Functionality
 
 Glue allows you to store variables, numbers, and figures in code cells and reference them later in markdown text.
@@ -37,7 +57,7 @@ Glue allows you to store variables, numbers, and figures in code cells and refer
 Store and reference text values:
 
 ````markdown
-```python
+```{code-cell} ipython3
 from myst_nb import glue
 
 my_variable = "Hello World"
@@ -54,7 +74,7 @@ Output: "The stored value is: Hello World"
 Store numbers and format them on reference:
 
 ````markdown
-```python
+```{code-cell} ipython3
 from myst_nb import glue
 
 pi = 3.14159265359
@@ -71,7 +91,7 @@ glue("pi_value", pi)
 Store and embed matplotlib figures:
 
 ````markdown
-```python
+```{code-cell} ipython3
 import matplotlib.pyplot as plt
 import numpy as np
 from myst_nb import glue
@@ -104,7 +124,7 @@ You can reference the figure like this: {ref}`fig-sine`
 Glue works seamlessly within paragraphs:
 
 ````markdown
-```python
+```{code-cell} ipython3
 from myst_nb import glue
 
 result = 42

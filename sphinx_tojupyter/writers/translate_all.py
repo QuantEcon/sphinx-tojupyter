@@ -563,7 +563,12 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         self.in_math_block = True
 
         if self.in_list and "label" in node and node["label"]:
-            self.markdown_lines.pop()  #remove entry \n from table builder
+            # remove the line break the list item's paragraph ended with, which
+            # comes before the equation's anchor if visit_target wrote one
+            if self.markdown_lines[-1].startswith("\n<a id="):
+                del self.markdown_lines[-2]
+            else:
+                self.markdown_lines.pop()
 
         #check for labelled math
         if "label" in node and node["label"]:
@@ -819,7 +824,34 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             self.markdown_lines.append("[")
         self.reference_text_start = len(self.markdown_lines)
 
+    # {numref}, and sphinx-exercise's {ref} to an exercise
+    def visit_number_reference(self, node):
+        self.visit_reference(node)
+
+    def depart_number_reference(self, node):
+        self.depart_reference(node)
+
     def depart_reference(self, node):
+        # Spaces at either end of a link's text go outside the link, so that
+        # sphinx-exercise's "Solution to" + " Exercise 1" reads
+        # "Solution to [Exercise 1](...)", not "Solution to[ Exercise 1](...)"
+        trailing = ""
+        start = self.reference_text_start
+        if (not self.tojupyter_target_pdf and len(self.markdown_lines) > start
+                and self.markdown_lines[start - 1] == "["):
+            first = self.markdown_lines[start]
+            if first[:1].isspace():
+                self.markdown_lines[start] = first.lstrip()
+                self.markdown_lines[start - 1] = first[:len(first) - len(first.lstrip())] + "["
+            last = self.markdown_lines[-1]
+            if last[-1:].isspace() and len(self.markdown_lines) > start:
+                self.markdown_lines[-1] = last.rstrip()
+                trailing = last[len(last.rstrip()):]
+        self._depart_reference(node)
+        if trailing:
+            self.markdown_lines.append(trailing)
+
+    def _depart_reference(self, node):
         subdirectory = False
 
         ## removing zreferences from the index file
@@ -1020,6 +1052,31 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         sections = {node["anchorname"].lstrip("#") for node in env.tocs[page].findall(nodes.reference)
                     if node.get("anchorname")}
         return ident in sections
+
+    def dispatch_visit(self, node):
+        if self.is_anchored_block(node):
+            self.write_anchors(node)
+        return super(JupyterTranslator, self).dispatch_visit(node)
+
+    @staticmethod
+    def is_anchored_block(node):
+        """Whether `node` is a block that links target by its ids, with no target node of its own.
+
+        These are sphinx-proof and sphinx-exercise blocks, which `{prf:ref}`,
+        `{ref}` and `{numref}` link to, and admonitions given a `:name:`.
+        """
+        if not isinstance(node, nodes.Element) or not node.get("ids"):
+            return False
+        if type(node).__module__.startswith(("sphinx_proof.", "sphinx_exercise.")):
+            return True
+        return isinstance(node, nodes.Admonition) and bool(node.get("names"))
+
+    def write_anchors(self, node):
+        """Write an ``<a id='…'></a>`` anchor for each id of `node`, as visit_target does for a label."""
+        if self.tojupyter_target_pdf:
+            return
+        for ident in node["ids"]:
+            self.markdown_lines.append("\n<a id='{}'></a>\n".format(ident))
 
     # target: make anchor
     def visit_target(self, node):
@@ -1614,21 +1671,20 @@ class JupyterTranslator(JupyterCodeTranslator, object):
     #
 
     def visit_exercise_enumerable_node(self, node):
+        """Put the exercise's number first in its title, or its name alone if it has none.
+
+        sphinx-exercise leaves the number to the HTML builder's numfig. An
+        exercise has none when numfig is off or its page is outside the toctree.
+        TODO: This should be moved to sphinx-exercise visit_ and depart_ methods
         """
-        TODO: This should be moved to spinx-exercise visit_ and depart_ methods
-        """
-        title = node.children[0].get("title", "")
         label = node.get("label", "")
-        docname = self.builder.docname
-        fig_num = self.builder.env.toc_fignumbers.get(docname, {})
-        try:
-            number = fig_num["exercise"][label]
-            number = ".".join(map(str, number))
-            title_text = self.builder.config.numfig_format["exercise"] % number
-        except:
-            logger.warn("[sphinx-tojupyter] Unable to parse enumerable exercise node with numfig format")
-        title = node.children[0]
-        title += nodes.Text(title_text)
+        fig_num = self.builder.env.toc_fignumbers.get(self.builder.docname, {})
+        number = fig_num.get("exercise", {}).get(label)
+        if number:
+            title_text = self.builder.config.numfig_format["exercise"] % ".".join(map(str, number))
+        else:
+            title_text = node.get("title") or "Exercise"
+        node.children[0].insert(0, nodes.Text(title_text))
 
     # ================
     # general methods

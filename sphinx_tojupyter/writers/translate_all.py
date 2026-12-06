@@ -7,6 +7,7 @@ from .utils import JupyterOutputCellGenerators
 from shutil import copyfile
 import copy
 import os
+import posixpath
 import base64
 import html
 import mimetypes
@@ -36,7 +37,6 @@ class JupyterTranslator(JupyterCodeTranslator, object):
     """ Jupyter Translator for Text and Code
     """
 
-    SPLIT_URI_ID_REGEX = re.compile(r"([^\#]*)\#?(.*)")
 
     def __init__(self, builder, document):
         super(JupyterTranslator, self).__init__(builder, document)
@@ -49,6 +49,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         self.default_ext = ".ipynb"
         self.html_ext = ".html"
         self.urlpath = builder.urlpath
+        self.labels_by_page = None  # {docname: label ids}, built when first needed
         # Variables used in visit/depart
         self.in_code_block = False  # if False, it means in markdown_cell
         self.in_block_quote = False
@@ -859,10 +860,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
                 # add default extension(.ipynb)
                 if "internal" in node.attributes and node.attributes["internal"] == True:
                     if self.tojupyter_target_html:
-                        refuri = self.add_extension_to_inline_link(refuri, self.html_ext)
-                        ## add url path if it is set
-                        if self.urlpath is not None:
-                            refuri = self.urlpath + refuri
+                        refuri = self.internal_link(refuri, html=True)
                     elif self.tojupyter_target_pdf and 'references#' in refuri:
                         label = refuri.split("#")[-1]
                         bibtex = self.markdown_lines.pop()
@@ -884,7 +882,14 @@ class JupyterTranslator(JupyterCodeTranslator, object):
                         else:
                             self.markdown_lines.append("]({})".format(refuri))
                     else:
-                        refuri = self.add_extension_to_inline_link(refuri, self.default_ext)
+                        refuri = self.internal_link(refuri, html=False)
+                        if refuri is None:
+                            # not a notebook: keep the link text as plain text
+                            del self.markdown_lines[self.reference_text_start - 1]
+                            if self.in_toctree:
+                                self.markdown_lines.append("\n")
+                            self.in_reference = False
+                            return
             else:
                 # in-page link
                 if "refid" in node:
@@ -965,6 +970,56 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             self.markdown_lines.append("\n")
 
         self.in_reference = False
+
+    # Pages Sphinx links to that are not documents, so have no notebook
+    NOT_NOTEBOOKS = ("genindex", "py-modindex", "search")
+
+    def internal_link(self, refuri, html):
+        """The link to an internal target, `refuri` being relative to the current page.
+
+        The target's page path is worked out by joining the current page's
+        folder and normalising, so that a page in a subfolder, a page whose name
+        contains a dot and the index are all linked the same way. A target on the
+        current page stays an in-notebook ``#id`` link. With `html`, other pages
+        are linked as ``<urlpath><page path>.html#id``, or relatively when
+        `tojupyter_urlpath` is unset; otherwise as relative ``.ipynb`` links, to
+        the page only when the id is a section with no anchor in its notebook.
+        Returns None for a page that has no notebook, under relative links.
+        """
+        path, _, ident = refuri.partition("#")
+        here = getattr(self.builder, "docname", "")
+        folder = posixpath.dirname(here)
+        if not path:
+            if ident:
+                return "#" + ident
+            path = posixpath.basename(here)
+        page = posixpath.normpath(posixpath.join(folder, path))
+        if html:
+            if self.urlpath:
+                base = self.urlpath if self.urlpath.endswith("/") else self.urlpath + "/"
+                uri = base + page + self.html_ext
+            else:
+                uri = posixpath.relpath(page, folder or ".") + self.html_ext
+        else:
+            if page in self.NOT_NOTEBOOKS:
+                return None
+            uri = posixpath.relpath(page, folder or ".") + self.default_ext
+            if ident and self.unanchored_section(page, ident):
+                ident = ""
+        return uri + "#" + ident if ident else uri
+
+    def unanchored_section(self, page, ident):
+        """Whether `ident` is a section of `page` that no label anchors in its notebook."""
+        env = self.builder.env
+        if self.labels_by_page is None:
+            self.labels_by_page = {}
+            for docname, labelid in env.domaindata["std"]["anonlabels"].values():
+                self.labels_by_page.setdefault(docname, set()).add(labelid)
+        if ident in self.labels_by_page.get(page, ()) or page not in env.tocs:
+            return False
+        sections = {node["anchorname"].lstrip("#") for node in env.tocs[page].findall(nodes.reference)
+                    if node.get("anchorname")}
+        return ident in sections
 
     # target: make anchor
     def visit_target(self, node):
@@ -1608,31 +1663,6 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             self.output["cells"].append(new_md_cell)
             self.markdown_lines = []
 
-
-    @classmethod
-    def split_uri_id(cls, uri):
-        return re.search(cls.SPLIT_URI_ID_REGEX, uri).groups()
-
-    @classmethod
-    def add_extension_to_inline_link(cls, uri, ext):
-        if "." not in uri:
-            if len(uri) > 0 and uri[0] == "#":
-                return uri
-            uri, id_ = cls.split_uri_id(uri)
-            if len(id_) == 0:
-                return "{}{}".format(uri, ext)
-            else:
-                return "{}{}#{}".format(uri, ext, id_)
-        #adjust relative references
-        elif "../" in uri:
-            # uri = uri.replace("../", "")
-            uri, id_ = cls.split_uri_id(uri)
-            if len(id_) == 0:
-                return "{}{}".format(uri, ext)
-            else:
-                return "{}{}#{}".format(uri, ext, id_)
-
-        return uri
 
     @classmethod
     def get_filename(cls,path):

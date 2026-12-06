@@ -10,6 +10,8 @@ problem it finds, as `Problem` records. It checks that:
 - every relative link names a notebook that exists, or another file in the
   folder, and a link ``page.ipynb#id`` names a notebook with an ``<a id='id'>``
   anchor (a heading's anchor counts only for a heading-style id, as above);
+  with `html`, a relative ``page.html#id`` link names a page and id of that
+  HTML build, as ``tojupyter_target_html`` writes with no ``tojupyter_urlpath``;
 - every link that starts with `urlpath` is ``<urlpath><page path>.html`` or
   ``<urlpath><page path>.html#id`` for a page, and an id in it, that the HTML
   build in `html` produces, or names a file of that build (``_static/...``);
@@ -154,6 +156,14 @@ def _check_link(name, text, target, nbs, folder, urlpath, pages, html):
             return None
         reason = _in_notebook(resolved, nbs[resolved], text, ident)
         return reason and "relative link: {} has {}".format(resolved, reason)
+    if path.endswith(".html") and pages is not None:
+        # tojupyter_target_html with no urlpath: a relative link to a website page
+        page = resolved[:-len(".html")]
+        if page not in pages:
+            return "relative link: the website has no page {}".format(resolved)
+        if ident and ident not in pages[page]:
+            return "relative link: {} has no id {}".format(resolved, ident)
+        return None
     if not path.endswith(".ipynb") and (Path(folder) / resolved).is_file():
         return None if not ident else "relative link: a file has no anchors"
     if path.endswith(".ipynb"):

@@ -84,6 +84,11 @@ This will be used when parsing code blocks. For example, python and ipython
 have slightly different highlighting directives but contain code that can both be executed on
 the same kernel
 
+This option, and `jupyter_default_lang`, decide which blocks are code cells
+in RST pages and in MyST pages that are not notebooks. In a notebook that
+MyST-NB reads, the code cells are its `{code-cell}` blocks, whatever their
+language: see [MyST-NB Integration](myst-nb.md).
+
 `conf.py` usage:
 
 ```python

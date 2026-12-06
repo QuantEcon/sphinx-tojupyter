@@ -1,11 +1,11 @@
-"""The instructions for agents and contributors match the repository (#83 S2).
+"""The instructions for agents and contributors match the repository (#83).
 
-``AGENTS.md`` holds them, and ``copilot-instructions.md`` is a one-line pointer
-to it. In ``AGENTS.md`` and the testing documents, every path in backticks that
-starts at one of the repository's folders exists, and so does every file named
-by itself in backticks, at the root or beside the document. Every session they
-name, after ``nox -s`` or in the first column of a table, is one ``noxfile.py``
-defines.
+``AGENTS.md`` holds them, and ``.github/copilot-instructions.md``, where GitHub
+Copilot reads instructions, is a one-line pointer to it. In ``AGENTS.md`` and
+the testing documents, every path in backticks that starts at one of the
+repository's folders exists, and so does every file named by itself in
+backticks, at the root or beside the document. Every session they name, after
+``nox -s`` or in the first column of a table, is one ``noxfile.py`` defines.
 """
 import ast
 import re
@@ -45,9 +45,11 @@ def sessions():
 
 def test_agents_md_and_its_pointer():
     assert (ROOT / "AGENTS.md").is_file()
-    pointer = (ROOT / "copilot-instructions.md").read_text(encoding="utf-8")
+    pointer = (ROOT / ".github" / "copilot-instructions.md").read_text(encoding="utf-8")
     assert len(pointer.strip().splitlines()) == 1
     assert "AGENTS.md" in pointer
+    # Copilot doesn't read a copy at the root (#83 S3)
+    assert not (ROOT / "copilot-instructions.md").exists()
 
 
 @pytest.mark.parametrize("document", DOCUMENTS)

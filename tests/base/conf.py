@@ -186,12 +186,6 @@ tojupyter_write_metadata = False
 # Location for _static folder
 tojupyter_static_file_path = ["_static"]
 
-#Document Dependencies
-tojupyter_dependency_lists = {
-    'code_blocks' : ['code_synonyms','ignore'],
-    'exercises' : ['footnotes'],
-}
-
 # Configure Jupyter Kernels
 tojupyter_kernels = {
     "python3": {

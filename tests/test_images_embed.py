@@ -300,18 +300,6 @@ def test_switching_mode_rebuilds_the_notebooks(tmp_path):
             assert "figure.png" in attachments(nb)
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_off_for_pdf_target(tmp_path, mode):
-    # the jupyterpdf builder sets tojupyter_target_pdf; embedding leaves it alone
-    result, _, out = build(tmp_path, embed(mode), "tojupyter_target_pdf=1")
-    assert result.returncode == 0, result.stderr
-    for name in ("figures.ipynb", "cells.ipynb"):
-        nb = read(out, name)
-        assert attachments(nb) == {}
-        assert "attachment:" not in markdown(nb)
-        assert "data:image" not in markdown(nb)
-
-
 @pytest.mark.parametrize("mode", ["off"] + MODES)
 def test_missing_file_falls_back_to_url(tmp_path, mode):
     page = "Missing\n=======\n\n.. image:: _static/missing.png\n"

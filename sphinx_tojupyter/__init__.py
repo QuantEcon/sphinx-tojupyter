@@ -6,7 +6,6 @@ except AttributeError:
     pass
 
 from .builders.jupyter import JupyterBuilder
-from .builders.jupyterpdf import JupyterPDFBuilder
 from .directive.jupyter import jupyter_node
 from .directive.jupyter import Jupyter as JupyterDirective
 from .directive.jupyter import JupyterDependency
@@ -53,12 +52,6 @@ NB_RENDER_PRIORITY = [
   ["jupyter", "text/markdown", 70],
   ["jupyter", "text/latex", 80],
   ["jupyter", "text/plain", 90],
-  ["jupyterpdf", "application/pdf", 10],
-  ["jupyterpdf", "image/png", 20],  
-  ["jupyterpdf", "image/jpeg", 30],  
-  ["jupyterpdf", "text/latex", 40],  
-  ["jupyterpdf", "text/markdown", 50],  
-  ["jupyterpdf", "text/plain", 60],  
 ]
 
 def _noop(*args, **kwargs):
@@ -90,6 +83,8 @@ NO_EXECUTION = ("sphinx-tojupyter no longer executes notebooks. Execute them wit
 
 NO_WEBSITE = ("sphinx-tojupyter no longer builds websites. Build them with "
               "Jupyter Book or Sphinx's html builder")
+NO_PDF = ("sphinx-tojupyter no longer writes PDFs. Convert notebooks with "
+          "nbconvert, or build a PDF with Jupyter Book")
 ONE_NOTEBOOK_SET = ("sphinx-tojupyter writes one set of notebooks. Set its links and "
                     "images with tojupyter_urlpath and tojupyter_image_urlpath")
 
@@ -99,6 +94,10 @@ ONE_NOTEBOOK_SET = ("sphinx-tojupyter writes one set of notebooks. Set its links
 REMOVED_OPTIONS = {
     "tojupyter_execute_notebooks": NO_EXECUTION,
     "tojupyter_download_nb_execute": NO_EXECUTION,
+    "tojupyter_execute_nb": NO_EXECUTION,
+    "tojupyter_dependency_lists": NO_EXECUTION,
+    "tojupyter_threads_per_worker": NO_EXECUTION,
+    "tojupyter_number_workers": NO_EXECUTION,
     "tojupyter_make_site": NO_WEBSITE,
     "tojupyter_generate_html": NO_WEBSITE,
     "tojupyter_html_template": NO_WEBSITE,
@@ -108,6 +107,20 @@ REMOVED_OPTIONS = {
     "tojupyter_download_nb": ONE_NOTEBOOK_SET,
     "tojupyter_download_nb_urlpath": "use tojupyter_urlpath",
     "tojupyter_download_nb_image_urlpath": "use tojupyter_image_urlpath",
+    "tojupyter_target_pdf": NO_PDF,
+    "tojupyter_template_path": NO_PDF,
+    "tojupyter_latex_template": NO_PDF,
+    "tojupyter_latex_template_book": NO_PDF,
+    "tojupyter_bib_file": NO_PDF,
+    "tojupyter_pdf_logo": NO_PDF,
+    "tojupyter_pdf_author": NO_PDF,
+    "tojupyter_pdf_showcontentdepth": NO_PDF,
+    "tojupyter_pdf_urlpath": NO_PDF,
+    "tojupyter_pdf_excludepatterns": NO_PDF,
+    "tojupyter_pdf_book": NO_PDF,
+    "tojupyter_pdf_book_index": NO_PDF,
+    "tojupyter_pdf_book_title": NO_PDF,
+    "tojupyter_pdf_book_name": NO_PDF,
 }
 
 
@@ -134,17 +147,10 @@ def _check_images_embed(app, config):
         config.tojupyter_images_embed = None
 
 def setup(app):
-    execute_nb_obj = {
-        "no-text": True,
-        "timeout": 600,
-        "text_reports": True,
-    }
-
     #Add Sphinx Version to ENV Configuration
     app.add_config_value('SPHINX_VERSION', SPHINX_VERSION, 'env')
 
     # Jupyter Builder and Options
-    app.add_builder(JupyterPDFBuilder)
     app.add_builder(JupyterBuilder)
     app.add_config_value("tojupyter_kernels", JUPYTER_KERNELS, "jupyter")
     app.add_config_value("tojupyter_conversion_mode", "all", "jupyter")
@@ -153,12 +159,6 @@ def setup(app):
     app.add_config_value("tojupyter_lang_synonyms", [], "jupyter")
     app.add_config_value("tojupyter_drop_solutions", True, "jupyter")
     app.add_config_value("tojupyter_drop_tests", True, "jupyter")
-    app.add_config_value("tojupyter_execute_nb", execute_nb_obj, "jupyter")
-    app.add_config_value("tojupyter_dependency_lists", {}, "jupyter")
-    app.add_config_value("tojupyter_threads_per_worker", 1, "jupyter")
-    app.add_config_value("tojupyter_number_workers", 1, "jupyter")
-    app.add_config_value("tojupyter_target_pdf", False, "jupyter")
-    app.add_config_value("tojupyter_template_path", "templates", "jupyter")
     app.add_config_value("tojupyter_dependencies", None, "jupyter")
     app.add_config_value("tojupyter_target_html", False, "jupyter")
     app.add_config_value("tojupyter_images_markdown", True, "jupyter")
@@ -172,20 +172,6 @@ def setup(app):
 
     for name in REMOVED_OPTIONS:
         app.add_config_value(name, REMOVED, "", types=Any)
-
-    # Jupyter pdf options
-    app.add_config_value("tojupyter_latex_template", None, "jupyter")
-    app.add_config_value("tojupyter_latex_template_book", None, "jupyter")
-    app.add_config_value("tojupyter_pdf_logo", None, "jupyter")
-    app.add_config_value("tojupyter_bib_file", None, "jupyter")
-    app.add_config_value("tojupyter_pdf_author", None, "jupyter")
-    app.add_config_value("tojupyter_pdf_showcontentdepth", 2, "jupyter")
-    app.add_config_value("tojupyter_pdf_urlpath", None, "jupyter")
-    app.add_config_value("tojupyter_pdf_excludepatterns", [], "jupyter")
-    app.add_config_value("tojupyter_pdf_book", False, "jupyter")
-    app.add_config_value("tojupyter_pdf_book_index", None, "jupyter")
-    app.add_config_value("tojupyter_pdf_book_title", None, "jupyter")
-    app.add_config_value("tojupyter_pdf_book_name", None, "jupyter")
 
     # Jupyter Directives
     app.add_node(jupyter_node, html=(_noop, _noop), latex=(_noop, _noop))

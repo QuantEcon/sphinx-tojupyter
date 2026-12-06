@@ -44,7 +44,7 @@ def registered():
 
 
 def page_id(path):
-    return str(path.relative_to(ROOT))
+    return path.relative_to(ROOT).as_posix()
 
 
 def test_pages_found():

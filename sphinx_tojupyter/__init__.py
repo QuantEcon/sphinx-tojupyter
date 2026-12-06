@@ -171,6 +171,18 @@ def _check_images_embed(app, config):
             type="tojupyter", subtype="config")
         config.tojupyter_images_embed = None
 
+def _add_mime_priority_overrides(app, config):
+    """Put this extension's entries ahead of the project's own.
+
+    MyST-NB applies the entries in order and a later one wins, so a project's
+    entry for a builder and mime type wins over this extension's.
+    """
+    project = list(config["nb_mime_priority_overrides"] or [])
+    if project == NB_RENDER_PRIORITY:
+        return
+    config["nb_mime_priority_overrides"] = list(NB_RENDER_PRIORITY) + project
+
+
 def setup(app):
     #Add Sphinx Version to ENV Configuration
     app.add_config_value('SPHINX_VERSION', SPHINX_VERSION, 'env')
@@ -206,11 +218,11 @@ def setup(app):
     app.connect("config-inited", _check_images_embed)
     app.connect("config-inited", _warn_removed_options)
 
-    #Add config to support myst_nb
-    if "nb_mime_priority_overrides" in app.config:
-        app.config["nb_mime_priority_overrides"] = NB_RENDER_PRIORITY
-    else:
+    # MyST-NB's output priorities for the jupyter builder, added to a
+    # project's own nb_mime_priority_overrides once conf.py is read
+    if "nb_mime_priority_overrides" not in app.config:
         app.add_config_value("nb_mime_priority_overrides", NB_RENDER_PRIORITY, "env")
+    app.connect("config-inited", _add_mime_priority_overrides)
 
     return {
         "version": VERSION,

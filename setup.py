@@ -24,9 +24,10 @@ setup(
     author_email='contact@quantecon.org',
     description='Sphinx "Jupyter" extension to build Jupyter notebooks.',
     long_description=LONG_DESCRIPTION,
+    long_description_content_type='text/markdown',
     zip_safe=False,
     classifiers=[
-        'Development Status :: 4 - Beta',
+        'Development Status :: 5 - Production/Stable',
         'Environment :: Console',
         'Environment :: Web Environment',
         'Framework :: Sphinx',

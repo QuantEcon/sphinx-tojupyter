@@ -12,6 +12,7 @@ for `continuous_time_mcs` (#80's check) and for `lecture-python-intro` (which
 | continuous_time_mcs | `main` (e927316) | 11 | 230 | **0** | [continuous_time_mcs.txt](continuous_time_mcs.txt) |
 | continuous_time_mcs | 0.6.0, the series' pin today | 11 | 230 | 25 | [continuous_time_mcs-0.6.0.txt](continuous_time_mcs-0.6.0.txt) |
 | lecture-python-intro | `main` (e927316) | 63 | 1135 | 5 | [lecture-python-intro.txt](lecture-python-intro.txt) |
+| lecture-python-intro | #79 S2 | 63 | 1135 | **0** | [lecture-python-intro-79-s2.txt](lecture-python-intro-79-s2.txt) |
 
 - **continuous_time_mcs passes #80's second check on `main`.** It has 69 links into
   `https://continuous-time-mcs.quantecon.org/`: 18 to a page and 51 to a page and anchor.
@@ -30,14 +31,23 @@ for `continuous_time_mcs` (#80's check) and for `lecture-python-intro` (which
   these were plain text, `Fig. 50.2`. #79 made `{numref}` write links but gave
   anchors only to proof, exercise and admonition blocks, not to figures. A
   release with `main` as it is would turn this plain text into links that go
-  nowhere.
+  nowhere. @mmcky ruled to fix it before 0.8.0, as #79 S2, which gives named
+  figures, tables and code blocks anchors: lecture-python-intro then has 0
+  problems.
 - The 63 lecture-python-intro notebooks include 6 that the build copies
   unchanged from `_static/` (e.g. `_static/lecture_specific/networks/figures.ipynb`).
 
 ## How the notebooks and HTML were built
 
 As each series' CI does (`.github/workflows/ci.yml`), with notebook execution off.
-Download notebooks carry no outputs, so execution doesn't change what is checked.
+Download notebooks carry no outputs, but execution decides which figures exist.
+A figure named in a code cell's metadata (`mystnb: figure: name:`) exists only
+once the cell runs. With execution off, the 52 references to such figures in
+lecture-python-intro are undefined labels, written as text, so this check
+doesn't see them. With execution on they are links, and on `main` their
+notebooks have no anchor for them, which these builds missed (#92). #79 S2
+writes the anchor before the cell, and `tests/test_myst_lecture.py` checks it
+with execution on. The series' own code was not run here.
 Each series' `lectures/` folder was copied, and `execute_notebooks` in its
 `_config.yml` set to `"off"`. Nothing else changed. Then:
 
@@ -63,5 +73,6 @@ Warnings, all from execution being off, and the same in both builds:
   execution produces, so its `{ref}` is undefined and written as text.
 - lecture-python-intro: 52 `undefined label` warnings, for figures that code
   cells name in their metadata (`mystnb: figure: name:`). With no outputs these
-  figures don't exist, so their `{numref}`s are text in both builds.
+  figures don't exist, so their `{numref}`s are text in both builds. In the
+  series' own builds, which execute, they are links (see above).
 - In the HTML builds, Pygments can't lex `!pip install …` cells as Python.

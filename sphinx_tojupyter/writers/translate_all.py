@@ -50,6 +50,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         self.html_ext = ".html"
         self.urlpath = builder.urlpath
         self.labels_by_page = None  # {docname: label ids}, built when first needed
+        self.anchored_ids = set()  # ids this notebook has an <a id> for
         # Variables used in visit/depart
         self.in_code_block = False  # if False, it means in markdown_cell
         self.in_block_quote = False
@@ -1055,7 +1056,9 @@ class JupyterTranslator(JupyterCodeTranslator, object):
 
     def dispatch_visit(self, node):
         if self.is_anchored_block(node):
-            self.write_anchors(node)
+            self.write_anchors(node["ids"])
+        else:
+            self.write_anchors(self.named_output_ids(node))
         return super(JupyterTranslator, self).dispatch_visit(node)
 
     @staticmethod
@@ -1063,20 +1066,45 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         """Whether `node` is a block that links target by its ids, with no target node of its own.
 
         These are sphinx-proof and sphinx-exercise blocks, which `{prf:ref}`,
-        `{ref}` and `{numref}` link to, and admonitions given a `:name:`.
+        `{ref}` and `{numref}` link to, and admonitions, figures (glued ones
+        too), tables and code blocks given a `:name:`. A code block with a
+        caption is a container holding the caption and the code.
         """
         if not isinstance(node, nodes.Element) or not node.get("ids"):
             return False
         if type(node).__module__.startswith(("sphinx_proof.", "sphinx_exercise.")):
             return True
-        return isinstance(node, nodes.Admonition) and bool(node.get("names"))
+        if not node.get("names"):
+            return False
+        if isinstance(node, (nodes.Admonition, nodes.figure, nodes.table, nodes.literal_block)):
+            return True
+        return isinstance(node, nodes.container) and bool(node.get("literal_block"))
 
-    def write_anchors(self, node):
-        """Write an ``<a id='…'></a>`` anchor for each id of `node`, as visit_target does for a label."""
+    @staticmethod
+    def named_output_ids(node):
+        """The ids of named blocks in the outputs of a myst-nb code cell `node`.
+
+        A figure named in a cell's metadata (``mystnb: figure: name:``) sits in
+        the cell's output, which the builder skips, so its anchor goes before
+        the cell.
+        """
+        if not isinstance(node, nodes.container) or node.get("nb_element") != "cell_code":
+            return []
+        return [ident
+                for output in node.children
+                if isinstance(output, nodes.container)
+                and (output.get("nb_element") == "cell_code_output" or "cell_output" in output["classes"])
+                for named in output.findall(nodes.Element) if named.get("names")
+                for ident in named["ids"]]
+
+    def write_anchors(self, ids):
+        """Write an ``<a id='…'></a>`` anchor for each of `ids` that this notebook has none for yet."""
         if self.tojupyter_target_pdf:
             return
-        for ident in node["ids"]:
-            self.markdown_lines.append("\n<a id='{}'></a>\n".format(ident))
+        for ident in ids:
+            if ident not in self.anchored_ids:
+                self.anchored_ids.add(ident)
+                self.markdown_lines.append("\n<a id='{}'></a>\n".format(ident))
 
     # target: make anchor
     def visit_target(self, node):
@@ -1091,7 +1119,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
                     if self.markdown_lines:
                         self.markdown_lines.append("\n\\hypertarget{" + refid + "}{}\n\n")
             else:
-                self.markdown_lines.append("\n<a id='{}'></a>\n".format(refid))
+                self.write_anchors([refid])
 
     # list items
     def visit_bullet_list(self, node):

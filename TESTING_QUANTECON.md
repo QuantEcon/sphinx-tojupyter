@@ -1,252 +1,72 @@
-# Testing sphinx-proof Support Against QuantEcon Lectures
+# Building a QuantEcon lecture series
 
-This guide helps you test the sphinx-proof implementation against real QuantEcon lecture repositories.
+The fixtures under `tests/` are small. To see what a version of this package
+does to a real lecture series, build the series' notebooks with it and check
+their links with `scripts/check_links.py`. #80 checked `continuous_time_mcs` and
+`lecture-python-intro` this way for 0.8.0, and #85 checks `lecture-python-intro`
+for 1.0. `research/2026-12-06-v0.8-lecture-build/` holds the 0.8.0 results and
+the exact packages used.
 
-## Quick Start
+## Build the series as its CI does
 
-### 1. Setup This Branch
+A series builds with Jupyter Book, from `lectures/`, as its
+`.github/workflows/ci.yml` shows.
 
-```bash
-cd /path/to/sphinx-tojupyter
-git checkout add-sphinx-proof-support
-pip install -e ".[dev]"
-```
+1. Clone the series, and note the commit.
+2. Install the packages its `environment.yml` pins, then this checkout in place
+   of its `sphinx-tojupyter` pin:
 
-### 2. Clone a QuantEcon Lecture Repository
+   ```bash
+   pip install -e /path/to/sphinx-tojupyter
+   ```
 
-Choose one that uses sphinx-proof:
+3. Copy `lectures/` and, in the copy's `_config.yml`, set
+   `execute: execute_notebooks:` to `"off"`. Change nothing else.
+4. Build the notebooks and the HTML:
 
-```bash
-# Example: Python lectures
-cd ~/work/quantecon
-git clone https://github.com/QuantEcon/lecture-python.quantecon.org
-cd lecture-python.quantecon.org
-```
+   ```bash
+   jb build lectures --path-output ./ --builder=custom --custom-builder=jupyter
+   jb build lectures --path-output ./ -n --keep-going
+   ```
 
-### 3. Update to Use Local sphinx-tojupyter
+   The series' CI builds the HTML with `-nW`. Leave `-W` out here, because
+   execution being off brings warnings of its own.
 
-Edit the project's `environment.yml` or `requirements.txt` to use your local development version:
+With execution off, the series' own code doesn't run. The notebooks would carry
+no outputs either way, but execution decides which figures exist: a figure that
+a code cell names in its metadata (`mystnb: figure: name:`) exists only once the
+cell runs. Without it, a `{numref}` to such a figure is an undefined label,
+written as text, and Sphinx warns about it. `tests/test_myst_lecture.py` checks
+links to such figures with execution on.
 
-```yaml
-# In environment.yml, comment out the pip install line:
-# - pip:
-#   - sphinx-tojupyter
-
-# Or manually install after creating environment:
-conda env create -f environment.yml
-conda activate lecture-python
-pip uninstall sphinx-tojupyter -y
-pip install -e /path/to/sphinx-tojupyter
-```
-
-### 4. Build Notebooks
-
-```bash
-make jupyter
-```
-
-Or:
+## Check the links
 
 ```bash
-sphinx-build -b jupyter source _build/jupyter
+python /path/to/sphinx-tojupyter/scripts/check_links.py _build/jupyter _build/html \
+    --urlpath <the series' tojupyter_urlpath> --sources lectures
 ```
 
-### 5. Check for sphinx-proof Content
+`--urlpath` is the `tojupyter_urlpath` that the series' `_config.yml` sets under
+`sphinx: config:`, such as `https://intro.quantecon.org/`. The script reports:
 
-Look for files that use sphinx-proof directives:
+- a link into the website that isn't `<urlpath><page path>.html#id` for a page
+  and id the HTML build has, or a file of the build;
+- a `](#id)` link with no target in its notebook;
+- a relative link to a notebook or file that doesn't exist, or to an id the
+  notebook has no anchor for;
+- a notebook that fails `nbformat.validate`;
+- a `{code-cell}` block in the sources that isn't a code cell.
 
-```bash
-# Find source files with proof directives
-grep -r "prf:theorem\|prf:proof\|prf:lemma" source/
-```
+It prints one line for each problem and a count, and exits with status 1 if
+there are any. Links to other sites aren't checked. `--json FILE` also writes
+the problems as JSON.
 
-Then check the corresponding generated notebooks:
+To tell which problems a change brings, build again with a released version
+(`pip install sphinx-tojupyter==0.8.0`) and the same HTML build, and compare.
 
-```bash
-# Open in JupyterLab
-jupyter lab _build/jupyter/
-```
+## Keep the result
 
-## What to Verify
-
-### ✅ Content Completeness
-
-- [ ] All theorem statements appear in notebooks
-- [ ] All proof content is present
-- [ ] No missing definitions, lemmas, or axioms
-- [ ] Algorithm steps are readable
-
-### ✅ Formatting Quality
-
-- [ ] Headers are bold and properly formatted
-- [ ] Numbering is correct and sequential
-- [ ] Titles display in parentheses
-- [ ] Math notation renders properly
-- [ ] No duplicate content
-
-### ✅ Expected Format
-
-Theorems should look like:
-
-```markdown
-**Theorem 1** (Optional Title)
-
-Statement of the theorem with $math$ notation...
-```
-
-Proofs should look like:
-
-```markdown
-**Proof.**
-
-Proof content here...
-```
-
-### ✅ Edge Cases
-
-- [ ] Unnumbered directives (with `:nonumber:`)
-- [ ] Directives without titles
-- [ ] Nested math environments
-- [ ] Cross-references between directives
-- [ ] Multiple directives in one document
-
-## Common Issues and Solutions
-
-### Issue: "No module named 'sphinx_tojupyter'"
-
-**Solution:**
-```bash
-pip uninstall sphinx-tojupyter -y
-cd /path/to/sphinx-tojupyter
-pip install -e .
-```
-
-### Issue: Old cached build
-
-**Solution:**
-```bash
-make clean
-rm -rf _build
-make jupyter
-```
-
-### Issue: Missing directive content
-
-**Check:**
-1. Is sphinx-proof installed? `pip list | grep sphinx-proof`
-2. Is it in extensions? Check `conf.py` for `sphinx_proof`
-3. Is numfig enabled? Check `conf.py` for `numfig = True`
-
-### Issue: Double parentheses in titles
-
-This was fixed in the implementation. If you see it:
-```bash
-# Make sure you have the latest version
-cd /path/to/sphinx-tojupyter
-git pull origin add-sphinx-proof-support
-pip install -e . --force-reinstall
-```
-
-## Reporting Results
-
-After testing, please report:
-
-### Good Output
-
-If notebooks look correct:
-```markdown
-✅ Tested against: lecture-python.quantecon.org
-✅ Branch: main
-✅ Files checked: [list key files]
-✅ All directives render correctly
-✅ No missing content
-✅ Formatting looks professional
-```
-
-### Issues Found
-
-If you find problems:
-```markdown
-❌ Issue: [Brief description]
-📁 File: source/path/to/file.md
-🔍 Expected: [What you expected]
-👀 Got: [What you actually saw]
-📎 Attach: Screenshots or notebook snippets
-```
-
-## Testing Checklist
-
-### Core Functionality
-- [ ] Build completes without errors
-- [ ] All notebooks generate successfully
-- [ ] No warnings about missing content
-
-### Directive Types (if present in lectures)
-- [ ] Theorems appear and are numbered
-- [ ] Proofs appear after theorems
-- [ ] Lemmas are formatted correctly
-- [ ] Definitions are complete
-- [ ] Examples are readable
-- [ ] Algorithms preserve structure
-
-### Math Content
-- [ ] Inline math ($...$) works
-- [ ] Display math ($$...$$) works
-- [ ] Equation numbering preserved
-- [ ] LaTeX macros work (if defined)
-
-### References
-- [ ] Internal links work
-- [ ] Cross-references to theorems work
-- [ ] Labels are preserved
-
-## Advanced Testing
-
-### Test with nox
-
-From the sphinx-tojupyter directory:
-
-```bash
-# Run the full test suite
-nox -s tests-full
-
-# Just test sphinx-proof
-nox -s test-proof
-
-# Test on specific Python version
-nox -s tests-3.11
-```
-
-### Compare Before/After
-
-1. Build with main branch
-2. Save a notebook: `cp _build/jupyter/important.ipynb /tmp/before.ipynb`
-3. Checkout this PR branch
-4. Rebuild: `make clean && make jupyter`
-5. Compare: `nbdime diff /tmp/before.ipynb _build/jupyter/important.ipynb`
-
-### Performance Check
-
-```bash
-# Time the build
-time make jupyter
-
-# Check memory usage
-/usr/bin/time -l make jupyter  # macOS
-/usr/bin/time -v make jupyter  # Linux
-```
-
-## Repositories to Test
-
-Priority list of QuantEcon repositories that likely use sphinx-proof:
-
-1. **lecture-python.quantecon.org** - Main Python lectures
-2. **lecture-python-advanced.quantecon.org** - Advanced topics
-3. **lecture-julia.quantecon.org** - Julia lectures
-4. **quantecon-example** - If it exists
-
-Check each repo's documentation for build instructions.
-
-## Questions?
-
-Add comments to the PR: https://github.com/QuantEcon/sphinx-tojupyter/pull/61
+Results that a release or a task relies on go under
+`research/YYYY-MM-DD-topic/`, or are attached to the pull request they support:
+the script's output for each series, and the series' commit, the packages and
+versions used, the commands, and the warnings the build gave.

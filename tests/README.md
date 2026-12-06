@@ -48,14 +48,17 @@ notebooks:
 - a notebook that fails `nbformat.validate`, or a `{code-cell}` block that is
   not a code cell.
 
-A test fails on any problem not listed in `DEFECTS`, the links broken today.
-Each entry there is a strict `xfail` test naming the issue that fixes it, so
-the fix fails that test until the entry is deleted. A script that checks a
-real lecture series can import `anchor_check` too.
+A test fails on any problem not listed in `DEFECTS`, the links known to be
+broken; none is known today. Each entry there is a strict `xfail` test naming
+the issue that fixes it, so the fix fails that test until the entry is deleted.
+A script that checks a real lecture series can import `anchor_check` too, as
+`scripts/check_links.py` does.
 
 ## Running the tests
 
 ```bash
-nox -s tests-3.12                   # every pytest test, on each tested Sphinx version
-python -m pytest tests/test_references.py   # in an environment with `.[test]` installed
+nox -s tests-3.12                   # every pytest test, on each Sphinx version Python 3.12 runs
+python -m pytest tests/test_references.py   # with the packages TESTING.md lists installed
 ```
+
+`TESTING.md` describes every nox session and what CI runs.

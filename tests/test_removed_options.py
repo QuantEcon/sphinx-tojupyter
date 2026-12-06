@@ -50,7 +50,7 @@ def test_set_in_conf_py_warns_once(tmp_path, name, value):
     found = warnings(result.stderr)
     assert len(found) == 1, result.stderr
     assert re.search(r"\b{}\b has been removed".format(name), found[0])
-    assert "Jupyter Book" in found[0]
+    assert "has no effect: " + REMOVED_OPTIONS[name] in found[0]
     assert (tmp_path / "out" / "index.ipynb").exists()
 
 

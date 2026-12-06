@@ -1,0 +1,15 @@
+165 notebooks in both
+  419  anchor added for a solution   e.g. affine_risk_prices.ipynb cell 9
+    5  anchor added for a solution, in a cell of its own   e.g. aiyagari.ipynb cell 70
+  144  anchor added for a sphinx-proof block   e.g. ak_aiyagari.ipynb cell 75
+   18  anchor added for a sphinx-proof block, in a cell of its own   e.g. long_run_risk_operator.ipynb cell 19
+    2  anchor added for an equation in a list   e.g. cass_fiscal.ipynb cell 7
+  389  anchor added for an exercise   e.g. affine_risk_prices.ipynb cell 8
+   41  anchor added for an exercise, in a cell of its own   e.g. aiyagari.ipynb cell 73
+  164  cell ids: random in both   e.g. affine_risk_prices.ipynb
+    1  equation anchor: a random id from myst-parser, new on every build   e.g. divergence_measures.ipynb cell 6
+    1  identical bytes (a notebook copied unchanged)   e.g. _static/lecture_specific/short_path/Graph-networkx2.ipynb
+  239  link: plain text -> link to #<id>   e.g. ak2.ipynb cell 16
+   28  link: plain text -> link to <urlpath><page>.html#<id>   e.g. likelihood_var.ipynb cell 31
+  164  metadata date: build time in both   e.g. affine_risk_prices.ipynb
+unsorted: 0

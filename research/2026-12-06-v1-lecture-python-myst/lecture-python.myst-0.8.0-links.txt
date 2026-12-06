@@ -1,0 +1,2 @@
+theil_2.ipynb: [companion lecture](https://python.quantecon.org/theil_1.html#certainty-equiv-theil1): website link: theil_1.html has no id certainty-equiv-theil1
+165 notebooks, 8813 links, 1 problems

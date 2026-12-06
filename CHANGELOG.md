@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Removed
+- **The `jupyter` builder no longer executes notebooks** (#81). Execute them with myst-nb (`nb_execution_mode`), nbconvert or Jupyter Book. `tojupyter_execute_notebooks` and `tojupyter_download_nb_execute` have no effect, and the `executed/` and `reports/` folders are no longer written. A project that still sets either option, in `conf.py` or with `-D` as jupyter-book passes a `_config.yml`, gets one warning naming it, which `suppress_warnings = ["tojupyter.removed_option"]` silences. The `jupyterpdf` builder still executes the notebooks it converts
+
 ## [0.8.0] - 2026-12-06
 
 Fixes to notebook links and anchors for QuantEcon lecture series, with no option added or removed (#80).

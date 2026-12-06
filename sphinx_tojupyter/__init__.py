@@ -21,6 +21,8 @@ try:
 except Exception:
     VERSION = 'unknown'
 
+from typing import Any
+
 import sphinx
 from sphinx.util import logging
 SPHINX_VERSION = sphinx.version_info
@@ -63,6 +65,47 @@ def _noop(*args, **kwargs):
     pass
 
 
+class _Removed:
+    """The default of a removed option, so that a project which still sets it can be told.
+
+    Sphinx calls a callable default to get an unset option's value, which is
+    this object again, and passes a -D override through as given, where it
+    would refuse one for an option whose default is of an unknown type.
+    """
+
+    def __call__(self, config):
+        return self
+
+    def __bool__(self):
+        return False
+
+    def __repr__(self):
+        return "<removed>"
+
+
+REMOVED = _Removed()
+
+NO_EXECUTION = ("sphinx-tojupyter no longer executes notebooks. Execute them with "
+                "myst-nb (nb_execution_mode), nbconvert or Jupyter Book")
+
+# Options that are still registered, so that setting one draws this
+# package's warning rather than Sphinx's "unknown config value", but no
+# longer do anything: {name: what replaces it}
+REMOVED_OPTIONS = {
+    "tojupyter_execute_notebooks": NO_EXECUTION,
+    "tojupyter_download_nb_execute": NO_EXECUTION,
+}
+
+
+def _warn_removed_options(app, config):
+    """Warn once for each removed option a project sets, in conf.py or with -D."""
+    for name, instead in REMOVED_OPTIONS.items():
+        if config[name] is not REMOVED:
+            logger.warning(
+                "[sphinx-tojupyter] %s has been removed and has no effect: %s",
+                name, instead, type="tojupyter", subtype="removed_option")
+
+
 def _check_images_embed(app, config):
     """Normalise tojupyter_images_embed: None (off), "data-uri" or "attachment"."""
     value = config.tojupyter_images_embed
@@ -99,7 +142,6 @@ def setup(app):
     app.add_config_value("tojupyter_execute_nb", execute_nb_obj, "jupyter")
     app.add_config_value("tojupyter_generate_html", False, "jupyter")
     app.add_config_value("tojupyter_html_template", None, "jupyter")
-    app.add_config_value("tojupyter_execute_notebooks", False, "jupyter")
     app.add_config_value("tojupyter_make_site", False, "jupyter")
     app.add_config_value("tojupyter_dependency_lists", {}, "jupyter")
     app.add_config_value("tojupyter_threads_per_worker", 1, "jupyter")
@@ -109,7 +151,6 @@ def setup(app):
     app.add_config_value("tojupyter_theme_path", "theme", "jupyter")
     app.add_config_value("tojupyter_template_path", "templates", "jupyter")
     app.add_config_value("tojupyter_dependencies", None, "jupyter")
-    app.add_config_value("tojupyter_download_nb_execute", None, "jupyter")
     app.add_config_value("tojupyter_nextprev_ignore", [], "jupyter")
     app.add_config_value("tojupyter_target_html", False, "jupyter")
     app.add_config_value("tojupyter_download_nb", False, "jupyter")
@@ -123,6 +164,9 @@ def setup(app):
     app.add_config_value("tojupyter_images_embed", None, "env")  # "data-uri" or "attachment": carry image files in the notebooks
     app.add_config_value("tojupyter_latex_macros", None, "jupyter")  # LaTeX macros for MathJax
     app.add_config_value("tojuyter_drop_html_raw", True, "jupyter")
+
+    for name in REMOVED_OPTIONS:
+        app.add_config_value(name, REMOVED, "", types=Any)
 
     # Jupyter pdf options
     app.add_config_value("tojupyter_latex_template", None, "jupyter")
@@ -144,6 +188,7 @@ def setup(app):
     app.add_directive("jupyter-dependency", JupyterDependency)
 
     app.connect("config-inited", _check_images_embed)
+    app.connect("config-inited", _warn_removed_options)
 
     #Add config to support myst_nb
     if "nb_mime_priority_overrides" in app.config:

@@ -9,10 +9,8 @@ from ..writers.jupyter import JupyterWriter
 from sphinx.builders import Builder
 from sphinx.util.console import bold, darkgreen, brown
 from sphinx.util.fileutil import copy_asset
-from ..writers.execute_nb import ExecuteNotebookWriter
 from ..writers.make_site import MakeSiteWriter
 from ..writers.convert import convertToHtmlWriter
-from dask.distributed import Client, progress
 from sphinx.util import logging
 import time
 from ..writers.utils import copy_dependencies
@@ -28,24 +26,12 @@ class JupyterBuilder(Builder):
 
     _writer_class = JupyterWriter
     _make_site_class = MakeSiteWriter
-    dask_log = dict()
-    futuresInfo = dict()
-    futures = []
-    threads_per_worker = 1
-    n_workers = 1
     logger = logging.getLogger(__name__)
 
     def init(self):
         ### initializing required classes
-        self._execute_notebook_class = ExecuteNotebookWriter(self)
         self._make_site_class = MakeSiteWriter(self)
-        self.executedir = str(self.outdir) + '/executed'
-        self.reportdir = str(self.outdir) + '/reports/'
-        self.errordir = str(self.outdir) + "/reports/{}"
         self.downloadsdir = str(self.outdir) + "/_downloads"
-        self.downloadsExecutedir = self.downloadsdir + "/executed"
-        self.client = None
-        self.execution_status_code = 0
 
         # Check default language is defined in the jupyter kernels
         def_lng = self.config["tojupyter_default_lang"]
@@ -56,42 +42,6 @@ class JupyterBuilder(Builder):
                 "Set default language to python3"
                 .format(def_lng))
             self.config["tojupyter_default_lang"] = "python3"
-
-        #threads per worker for dask distributed processing
-        if "tojupyter_threads_per_worker" in self.config:
-            self.threads_per_worker = self.config["tojupyter_threads_per_worker"]
-
-        #number of workers for dask distributed processing
-        if "tojupyter_number_workers" in self.config:
-            self.n_workers = self.config["tojupyter_number_workers"]
-
-        # start a dask client to process the notebooks efficiently. 
-        # processes = False. This is sometimes preferable if you want to avoid inter-worker communication and your computations release the GIL. This is common when primarily using NumPy or Dask Array.
-
-        if (self.config["tojupyter_execute_notebooks"]):
-            self.client = Client(processes=False, threads_per_worker = self.threads_per_worker, n_workers = self.n_workers)
-            self.execution_vars = {
-                'target': 'website',
-                'dependency_lists': self.config["tojupyter_dependency_lists"],
-                'executed_notebooks': [],
-                'delayed_notebooks': dict(),
-                'futures': [],
-                'delayed_futures': [],
-                'destination': self.executedir
-            }
-
-        if (self.config["tojupyter_download_nb_execute"]):
-            if self.client is None:
-                self.client = Client(processes=False, threads_per_worker = self.threads_per_worker, n_workers = self.n_workers)
-            self.download_execution_vars = {
-                'target': 'downloads',
-                'dependency_lists': self.config["tojupyter_dependency_lists"],
-                'executed_notebooks': [],
-                'delayed_notebooks': dict(),
-                'futures': [],
-                'delayed_futures': [],
-                'destination': self.downloadsExecutedir
-            }
 
     def get_outdated_docs(self):
         for docname in self.env.found_docs:
@@ -119,13 +69,6 @@ class JupyterBuilder(Builder):
 
         ## copies the dependencies to the notebook folder
         copy_dependencies(self)
-
-        if (self.config["tojupyter_execute_notebooks"]):
-             ## copies the dependencies to the executed folder
-            copy_dependencies(self, self.executedir)
-
-        if (self.config["tojupyter_download_nb_execute"]):
-            copy_dependencies(self, self.downloadsExecutedir)
 
     def write_doc(self, docname, doctree):
         # work around multiple string % tuple issues in docutils;
@@ -160,34 +103,17 @@ class JupyterBuilder(Builder):
             except (IOError, OSError) as err:
                 self.warn("error writing file %s: %s" % (outfilename, err))
 
-            ### executing downloaded notebooks
-            if (self.config['tojupyter_download_nb_execute']):
-                strDocname = str(docname)
-                if strDocname in self.download_execution_vars['dependency_lists'].keys():
-                    self.download_execution_vars['delayed_notebooks'].update({strDocname: nb})
-                else:
-                    self._execute_notebook_class.execute_notebook(self, nb, docname, self.download_execution_vars, self.download_execution_vars['futures'])
-
-        ### output notebooks for executing
+        ### write the notebook
         self.writer.write(doctree, destination)
 
         # get a NotebookNode object from a string
         nb = nbformat.reads(self.writer.output, as_version=4)
         nb = self.update_Metadata(docname, nb)
 
-        ### execute the notebook
-        if (self.config["tojupyter_execute_notebooks"]):
-            strDocname = str(docname)
-            if strDocname in self.execution_vars['dependency_lists'].keys():
-                self.execution_vars['delayed_notebooks'].update({strDocname: nb})
-            else:
-                self._execute_notebook_class.execute_notebook(self, nb, docname, self.execution_vars, self.execution_vars['futures'])
-        else:
-            #do not execute
-            if (self.config['tojupyter_generate_html']):
-                language_info = nb.metadata.kernelspec.language
-                self._convert_class = convertToHtmlWriter(self)
-                self._convert_class.convert(nb, docname, language_info, self.outdir)
+        if (self.config['tojupyter_generate_html']):
+            language_info = nb.metadata.kernelspec.language
+            self._convert_class = convertToHtmlWriter(self)
+            self._convert_class.convert(nb, docname, language_info, self.outdir)
 
         ### mkdir if the directory does not exist
         outfilename = os.path.join(self.outdir, os_path(docname) + self.out_suffix)
@@ -263,10 +189,6 @@ class JupyterBuilder(Builder):
         # copy all static files
         self.logger.info(bold("copying static files... "), nonl=True)
         ensuredir(os.path.join(self.outdir, '_static'))
-        if (self.config["tojupyter_execute_notebooks"]):
-            self.logger.info(bold("copying static files to executed folder... \n"), nonl=True)
-            ensuredir(os.path.join(self.executed_notebook_dir, '_static'))
-
 
         # excluded = Matcher(self.config.exclude_patterns + ["**/.*"])
         for static_path in self.config["tojupyter_static_file_path"]:
@@ -277,34 +199,11 @@ class JupyterBuilder(Builder):
                     .format(entry))
             else:
                 copy_asset(entry, os.path.join(self.outdir, "_static"))
-                if (self.config["tojupyter_execute_notebooks"]):
-                    copy_asset(entry, os.path.join(self.executed_notebook_dir, "_static"))
         self.logger.info("done")
 
 
     def finish(self):
         self.finish_tasks.add_task(self.copy_static_files)
 
-        if self.config["tojupyter_execute_notebooks"]:
-            self.save_executed(self.execution_vars,'website')
-
-        if self.config["tojupyter_download_nb_execute"]:
-            self.save_executed(self.download_execution_vars, 'downloads')
-
         if "tojupyter_make_site" in self.config and self.config['tojupyter_make_site']:
             self._make_site_class.build_website(self)
-
-        # Report a failed notebook execution through Sphinx's status code, not
-        # exit(): exiting here ended the process (with 0, unless execution had
-        # failed) before Sphinx applied -W --keep-going to the build's warnings.
-        if self.execution_status_code:
-            self.app.statuscode = self.execution_status_code
-
-    def save_executed(self, params, target):
-
-            # watch progress of the execution of futures
-            self.logger.info(bold("Starting notebook execution for %s and html conversion(if set in config)..."), target)
-            #progress(self.futures)
-
-            # save executed notebook
-            error_results = self._execute_notebook_class.save_executed_notebook(self, params)

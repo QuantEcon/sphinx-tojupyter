@@ -164,9 +164,6 @@ jupyter_lang_synonyms = ["ipython"]
 #Execute skip-test code blocks for rendering of website (this will need to be ignored in coverage testing)
 jupyter_ignore_skip_test = True
 
-#allow execution of notebooks
-jupyter_execute_notebooks = False
-
 # Location of template folder for coverage reports
 jupyter_template_coverage_file_path = False
 

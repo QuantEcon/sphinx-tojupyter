@@ -59,10 +59,7 @@ class MakeSiteWriter():
         
         ## copies the downloads folder
         if "tojupyter_download_nb" in builderSelf.config and builderSelf.config["tojupyter_download_nb"]:
-            if builderSelf.config["tojupyter_download_nb_execute"]:
-                sourceDownloads = builderSelf.outdir + "/_downloads/executed"
-            else: 
-                sourceDownloads = builderSelf.outdir + "/_downloads"
+            sourceDownloads = builderSelf.outdir + "/_downloads"
             if os.path.exists(sourceDownloads):
                 shutil.copytree(sourceDownloads, self.downloadipynbdir, symlinks=True)
             else:

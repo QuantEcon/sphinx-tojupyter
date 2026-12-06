@@ -1,21 +1,26 @@
 # Lecture builds with the 1.0 candidate (2026-12-06)
 
 The record #85 S1 asks for. `continuous_time_mcs` and `lecture-python-intro`
-were built with the 1.0 candidate, sphinx-tojupyter `main` at 09dd423, and
+were built with the 1.0 candidate, sphinx-tojupyter `main` at d88848d, and
 with 0.8.0 from PyPI. This folder holds what `scripts/check_links.py` reports
 on each build, and how the candidate's notebooks differ from 0.8.0's. Each
 kind of difference is mapped to a line of the 1.0.0 entry in `CHANGELOG.md`.
 
-The candidate is installed from 09dd423, whose `setup.py` still says `v0.8.0`
+The candidate is installed from d88848d, whose `setup.py` still says `v0.8.0`
 until #85 S2 sets 1.0.0, so `pip show` reports 0.8.0 for both builds.
+
+The candidate was first built at 09dd423. After #81 S5 and #83 S3 merged, it
+was built again at d88848d, with the HTML. The notebooks and every other
+output file were byte for byte the same as 09dd423's, and so were the
+warnings, `check_links.py`'s reports and the comparisons below.
 
 ## Result
 
 | Series | sphinx-tojupyter | Notebooks | Links | Problems | Output |
 |---|---|---|---|---|---|
-| continuous_time_mcs | candidate (09dd423) | 11 | 246 | **0** | [continuous_time_mcs-links.txt](continuous_time_mcs-links.txt) |
+| continuous_time_mcs | candidate (d88848d) | 11 | 246 | **0** | [continuous_time_mcs-links.txt](continuous_time_mcs-links.txt) |
 | continuous_time_mcs | 0.8.0 | 11 | 230 | 0 | [continuous_time_mcs-0.8.0-links.txt](continuous_time_mcs-0.8.0-links.txt) |
-| lecture-python-intro | candidate (09dd423) | 63 | 1135 | **0** | [lecture-python-intro-links.txt](lecture-python-intro-links.txt) |
+| lecture-python-intro | candidate (d88848d) | 63 | 1135 | **0** | [lecture-python-intro-links.txt](lecture-python-intro-links.txt) |
 | lecture-python-intro | 0.8.0 | 63 | 1135 | 0 | [lecture-python-intro-0.8.0-links.txt](lecture-python-intro-0.8.0-links.txt) |
 
 - **#85's first check passes for both series.** In the candidate's notebooks:
@@ -85,7 +90,7 @@ The 0.8.0 notebooks were checked against the same HTML build as the candidate's.
 
 Both series used:
 - Python 3.13.18, Sphinx 7.4.7, docutils 0.21.2, myst-parser 3.0.1, myst-nb 1.4.0, nbformat 5.11.1 and sphinxcontrib-bibtex 2.7.0, which jupyter-book 1.0.4.post1 brings;
-- sphinx-tojupyter, installed with `pip install --no-deps`: from a checkout of 09dd423 for the candidate, and as `sphinx-tojupyter==0.8.0` for 0.8.0.
+- sphinx-tojupyter, installed with `pip install --no-deps`: from a checkout of d88848d for the candidate, and as `sphinx-tojupyter==0.8.0` for 0.8.0.
 
 Warnings, the same with both versions, and all from execution being off:
 - continuous_time_mcs: `markov_prop.md` glues a figure (`flow_fig`) that only execution produces, so the glue finds no key and its `{ref}` is undefined and written as text.

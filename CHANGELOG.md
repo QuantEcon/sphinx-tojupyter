@@ -16,10 +16,12 @@ sphinx-tojupyter builds Jupyter notebooks and nothing else (#86). The `jupyter` 
 ### Documentation
 - **The documentation describes 1.0** (#83, #11). `docs/migration.md` lists each removed option and what replaces it, the one rename (`tojuyter_drop_html_raw` to `tojupyter_drop_raw_html`), and the notebook changes since 0.6. The options page names the options by their real `tojupyter_*` names, with their defaults. It showed sphinxcontrib-jupyter's `jupyter_*` names, which sphinx-tojupyter never read, and options it doesn't have. The coverage and exercise pages, for features sphinx-tojupyter doesn't have, are gone. `docs/config-example.md` is a worked configuration for a lecture series' download notebooks
 - `setup.py` lists Python 3.11, 3.12 and 3.13
+- `AGENTS.md` holds the instructions for agents and contributors, and `copilot-instructions.md` points to it. `TESTING.md`, `TESTING_QUANTECON.md` and `tests/README.md` describe the current nox sessions and CI jobs, and how to build a QuantEcon lecture series and check its links (#83)
 
 ### Testing
 - `tests/test_docs.py` checks that every `tojupyter_*` name in `docs/` and `README.md` is an option sphinx-tojupyter registers, that only the migration page names removed options, that it lists each one, and that no page names an option by its `jupyter_*` spelling
 - `nox -s docs` builds with `-W --keep-going`, so it reports every warning
+- `tests/test_instructions.py` checks that `copilot-instructions.md` is a one-line pointer to `AGENTS.md`, and that the repository paths, files and nox sessions that `AGENTS.md`, `TESTING.md`, `TESTING_QUANTECON.md` and `tests/README.md` name in backticks exist
 - The reference comparison compares cell ids, except on a cell whose embedded data or hashed image name it already leaves out, and a second build of each fixture must write the same bytes (`tests/test_references.py`)
 
 ### Removed

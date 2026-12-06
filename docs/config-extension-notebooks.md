@@ -116,6 +116,12 @@ jupyter_kernels = {
 }
 ```
 
+The notebook's `kernelspec` is the page's own, where it has one: a MyST
+notebook's front matter or a `.ipynb` file's metadata. Otherwise it is this
+option's entry for the page's language. Its `language` is the kernel's
+language, `python` for a Python kernel even where the kernelspec says
+`python3`, and the notebook's `language_info.name` is set from it.
+
 ```{todo}
 ## Todo
 

@@ -22,9 +22,7 @@ except Exception:
 
 from typing import Any
 
-import sphinx
 from sphinx.util import logging
-SPHINX_VERSION = sphinx.version_info
 
 logger = logging.getLogger(__name__)
 
@@ -184,9 +182,6 @@ def _add_mime_priority_overrides(app, config):
 
 
 def setup(app):
-    #Add Sphinx Version to ENV Configuration
-    app.add_config_value('SPHINX_VERSION', SPHINX_VERSION, 'env')
-
     # Jupyter Builder and Options
     app.add_builder(JupyterBuilder)
     app.add_config_value("tojupyter_kernels", JUPYTER_KERNELS, "jupyter")

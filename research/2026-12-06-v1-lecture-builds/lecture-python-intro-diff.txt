@@ -1,0 +1,711 @@
+##### _static/lecture_specific/inequality/data.ipynb
+IDS not by the rule at cells [0, 1, 2]
+##### _static/lecture_specific/lake_model/figures.ipynb
+IDS not by the rule at cells [0, 1, 2, 3, 4]
+##### _static/lecture_specific/markov_chains_I/figures.ipynb
+IDS not by the rule at cells [0, 1, 2, 3, 4, 5, 6, 7]
+##### _static/lecture_specific/markov_chains_II/figures.ipynb
+IDS not by the rule at cells [0, 1, 2, 3, 4, 5, 6, 7, 8]
+##### _static/lecture_specific/networks/figures.ipynb
+IDS not by the rule at cells [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+##### _static/lecture_specific/short_path/figures.ipynb
+IDS not by the rule at cells [0, 1, 2, 3, 4, 5]
+##### about.ipynb
+META date: 1796547607.6934388 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### ar1_processes.ipynb
+META date: 1796547607.7234647 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### bayes_intro.ipynb
+META date: 1796547607.752602 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[39:40] new[39:40]
+  -
+  -In fact both rely on it.
+  -
+  -The honest update at step $ i $ conditions on everything seen so far:
+  -
+  -$$
+  -\pi_i(\theta) \propto p(Y_i \mid \theta, Y_1, \ldots, Y_{i-1})\, \pi_{i-1}(\theta).
+  -$$
+  -
+  -When we replace $ p(Y_i \mid \theta, Y_1, \ldots, Y_{i-1}) $ by the single-outcome likelihood $ p(Y_i \mid \theta) $, we are assuming that, given $ \theta $, the new outcome is independent of the past.
+  -
+  -This is exactly the conditional independence that lets the batch likelihood factor into a product.
+  -
+  -So the assumption is doing the same work in both routes — it is just hidden in the sequential one.
+  +>
+  +>In fact both rely on it.
+  +>
+  +>The honest update at step $ i $ conditions on everything seen so far:
+  +>
+  +>$$
+  +>\pi_i(\theta) \propto p(Y_i \mid \theta, Y_1, \ldots, Y_{i-1})\, \pi_{i-1}(\theta).
+  +>$$
+  +>
+  +>When we replace $ p(Y_i \mid \theta, Y_1, \ldots, Y_{i-1}) $ by the single-outcome likelihood $ p(Y_i \mid \theta) $, we are assuming that, given $ \theta $, the new outcome is independent of the past.
+  +>
+  +>This is exactly the conditional independence that lets the batch likelihood factor into a product.
+  +>
+  +>So the assumption is doing the same work in both routes — it is just hidden in the sequential one.
+##### bivariate_dist.ipynb
+META date: 1796547607.7915802 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[30:31] new[30:31]
+  -
+  -It only rules out *linear* dependence.
+  -
+  -We will see an example of this below, in the discussion of the bivariate normal distribution.
+  +>
+  +>It only rules out *linear* dependence.
+  +>
+  +>We will see an example of this below, in the discussion of the bivariate normal distribution.
+CHUNK replace old[40:41] new[40:41]
+  -
+  -- any linear combination $ a X + b Y $ is normally distributed, and  
+  -- the conditional distribution of $ Y $ given $ X=x $ is itself normal, with a mean that is *linear* in $ x $.  
+  -
+  -
+  -We use the first property in the next subsection, and the second property later, when we preview linear regression.
+  +>
+  +>- any linear combination $ a X + b Y $ is normally distributed, and  
+  +>- the conditional distribution of $ Y $ given $ X=x $ is itself normal, with a mean that is *linear* in $ x $.  
+  +>
+  +>
+  +>We use the first property in the next subsection, and the second property later, when we preview linear regression.
+##### business_cycle.ipynb
+META date: 1796547607.813564 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### cagan_adaptive.ipynb
+META date: 1796547607.8599465 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### cagan_ree.ipynb
+META date: 1796547607.9127421 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### cobweb.ipynb
+META date: 1796547607.9510996 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### commod_price.ipynb
+META date: 1796547608.0110016 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[10:11] new[10:11]
+  -often treated as commodities in financial markets, being highly standardized,
+  -and, for these kinds of commodities, the word “harvest” is not
+  -appropriate.
+  -
+  -Nonetheless, we maintain it for simplicity.
+  +>often treated as commodities in financial markets, being highly standardized,
+  +>and, for these kinds of commodities, the word “harvest” is not
+  +>appropriate.
+  +>
+  +>Nonetheless, we maintain it for simplicity.
+##### complex_and_trig.ipynb
+META date: 1796547608.0502744 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### cons_smooth.ipynb
+META date: 1796547608.1332035 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[2:3] new[2:3]
+  -Milton Friedman had used this idea  in his PhD thesis at Columbia University,
+  -eventually published as [[Kuznets and Friedman, 1939](https://intro.quantecon.org/zreferences.html#id9)] and [[Friedman and Kuznets, 1945](https://intro.quantecon.org/zreferences.html#id10)].
+  +>Milton Friedman had used this idea  in his PhD thesis at Columbia University,
+  +>eventually published as [[Kuznets and Friedman, 1939](https://intro.quantecon.org/zreferences.html#id9)] and [[Friedman and Kuznets, 1945](https://intro.quantecon.org/zreferences.html#id10)].
+##### eigen_I.ipynb
+META date: 1796547608.1694877 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### eigen_II.ipynb
+META date: 1796547608.2015753 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### equalizing_difference.ipynb
+META date: 1796547608.2566833 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### fitting_distributions.ipynb
+META date: 1796547608.2894585 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[16:17] new[16:17]
+  -
+  -They are called *plotting positions*, and the choice between them affects only
+  -the two ends of the figure, by an amount that shrinks as $ n $ grows.
+  +>
+  +>They are called *plotting positions*, and the choice between them affects only
+  +>the two ends of the figure, by an amount that shrinks as $ n $ grows.
+CHUNK replace old[24:25] new[24:25]
+  -one line, comparing the data with a normal distribution by default.
+  -
+  -We have built our own instead, partly because the construction is worth
+  -understanding and partly because our version compares the data with any
+  -distribution we choose, as we do below.
+  +>one line, comparing the data with a normal distribution by default.
+  +>
+  +>We have built our own instead, partly because the construction is worth
+  +>understanding and partly because our version compares the data with any
+  +>distribution we choose, as we do below.
+CHUNK replace old[30:31] new[30:31]
+  -distribution, by asking whether $ D $ is larger than chance alone would produce.
+  -
+  -This is exactly what the Kolmogorov-Smirnov test does, and `scipy` implements
+  -it as `scipy.stats.kstest`.
+  -
+  -We do not pursue it here, because it requires knowing how $ D $ behaves when the
+  -distribution really is correct, which needs more theory than we have developed.
+  -
+  -There is also a trap: the usual theory assumes that the distribution is
+  -specified in advance, whereas we chose its parameters using the same data.
+  +>distribution, by asking whether $ D $ is larger than chance alone would produce.
+  +>
+  +>This is exactly what the Kolmogorov-Smirnov test does, and `scipy` implements
+  +>it as `scipy.stats.kstest`.
+  +>
+  +>We do not pursue it here, because it requires knowing how $ D $ behaves when the
+  +>distribution really is correct, which needs more theory than we have developed.
+  +>
+  +>There is also a trap: the usual theory assumes that the distribution is
+  +>specified in advance, whereas we chose its parameters using the same data.
+CHUNK replace old[51:52] new[51:52]
+  -
+  -Even when the fitted distribution is exactly right, $ D $ shrinks as $ n $ grows,
+  -so a small value from a small sample means less than the same value from a
+  -large one.
+  -
+  -The point here is not that $ D $ is smaller or larger than some earlier number,
+  -but that it gives no hint of the trouble that the Q-Q plot displays so
+  -plainly.
+  +>
+  +>Even when the fitted distribution is exactly right, $ D $ shrinks as $ n $ grows,
+  +>so a small value from a small sample means less than the same value from a
+  +>large one.
+  +>
+  +>The point here is not that $ D $ is smaller or larger than some earlier number,
+  +>but that it gives no hint of the trouble that the Q-Q plot displays so
+  +>plainly.
+CHUNK replace old[58:59] new[58:59]
+  -
+  -Our estimate of it came from the sample kurtosis, which is a fourth moment, and
+  -higher moments are estimated poorly precisely when the tails are heavy.
+  -
+  -Fitting this distribution by maximum likelihood instead, as we do in
+  -[Maximum Likelihood Estimation](https://intro.quantecon.org/mle_intro.html), gives $ \nu \approx 3.6 $ rather than $ 5.8 $, and a smaller KS distance
+  -again.
+  -
+  -The method of moments is simple and general, but it is not always the best use
+  -of the data.
+  +>
+  +>Our estimate of it came from the sample kurtosis, which is a fourth moment, and
+  +>higher moments are estimated poorly precisely when the tails are heavy.
+  +>
+  +>Fitting this distribution by maximum likelihood instead, as we do in
+  +>[Maximum Likelihood Estimation](https://intro.quantecon.org/mle_intro.html), gives $ \nu \approx 3.6 $ rather than $ 5.8 $, and a smaller KS distance
+  +>again.
+  +>
+  +>The method of moments is simple and general, but it is not always the best use
+  +>of the data.
+##### french_rev.ipynb
+META date: 1796547608.4357097 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[24:25] new[24:25]
+  -beginning in the month that inflation exceeds 50 percent
+  -per month and ending in the month before inflation drops below 50 percent per month
+  -for at least a year, the *assignat*  experienced a hyperinflation from May to December
+  -1795.
+  +>beginning in the month that inflation exceeds 50 percent
+  +>per month and ending in the month before inflation drops below 50 percent per month
+  +>for at least a year, the *assignat*  experienced a hyperinflation from May to December
+  +>1795.
+##### geom_series.ipynb
+META date: 1796547608.4771013 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### greek_square.ipynb
+META date: 1796547608.5098176 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### heavy_tails.ipynb
+META date: 1796547608.6448817 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### inequality.ipynb
+META date: 1796547608.6926742 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[33:34] new[33:34]
+  -The World in Data project has a [graphical exploration of the Lorenz curve and the Gini coefficient](https://ourworldindata.org/what-is-the-gini-coefficient)
+  +>**See also**
+  +>
+  +>The World in Data project has a [graphical exploration of the Lorenz curve and the Gini coefficient](https://ourworldindata.org/what-is-the-gini-coefficient)
+##### inflation_history.ipynb
+META date: 1796547608.7750733 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[6:7] new[6:7]
+  -This lecture sets the stage for some subsequent lectures about a theory that macro economists use to think about determinants of the price level, namely, [A Monetarist Theory of Price Levels](https://intro.quantecon.org/cagan_ree.html) and [Monetarist Theory of Price Levels with Adaptive Expectations](https://intro.quantecon.org/cagan_adaptive.html)
+  +>**Tip**
+  +>
+  +>This lecture sets the stage for some subsequent lectures about a theory that macro economists use to think about determinants of the price level, namely, [A Monetarist Theory of Price Levels](https://intro.quantecon.org/cagan_ree.html) and [Monetarist Theory of Price Levels with Adaptive Expectations](https://intro.quantecon.org/cagan_adaptive.html)
+CHUNK replace old[28:29] new[28:29]
+  -We dropped the exchange rate after June 1924, when the zloty was adopted. We did this because we don’t have the price measured in zloty. We used the old currency in June to compute the exchange rate adjustment.
+  +>We dropped the exchange rate after June 1924, when the zloty was adopted. We did this because we don’t have the price measured in zloty. We used the old currency in June to compute the exchange rate adjustment.
+##### input_output.ipynb
+META date: 1796547608.8098931 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### intro.ipynb
+META date: 1796547608.8329728 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### intro_supply_demand.ipynb
+META date: 1796547608.8629806 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[2:3] new[2:3]
+  -In a [subsequent lecture](https://intro.quantecon.org/supply_demand_multiple_goods.html) we will investigate settings with
+  -many goods.
+  +>**See also**
+  +>
+  +>In a [subsequent lecture](https://intro.quantecon.org/supply_demand_multiple_goods.html) we will investigate settings with
+  +>many goods.
+CHUNK replace old[63:64] new[63:64]
+  -Our [SciPy](https://python-programming.quantecon.org/scipy.html) lecture has
+  -a section on [Optimization](https://python-programming.quantecon.org/scipy.html#optimization)
+  -is a useful resource to find out more.
+  +>**See also**
+  +>
+  +>Our [SciPy](https://python-programming.quantecon.org/scipy.html) lecture has
+  +>a section on [Optimization](https://python-programming.quantecon.org/scipy.html#optimization)
+  +>is a useful resource to find out more.
+CHUNK replace old[68:69] new[68:69]
+  -Our [SciPy](https://python-programming.quantecon.org/scipy.html) lecture has
+  -a section on [Roots and Fixed Points](https://python-programming.quantecon.org/scipy.html#roots-and-fixed-points)
+  -is a useful resource to find out more.
+  +>**See also**
+  +>
+  +>Our [SciPy](https://python-programming.quantecon.org/scipy.html) lecture has
+  +>a section on [Roots and Fixed Points](https://python-programming.quantecon.org/scipy.html#roots-and-fixed-points)
+  +>is a useful resource to find out more.
+##### laffer_adaptive.ipynb
+META date: 1796547608.922987 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[2:3] new[2:3]
+  -
+  -[[Marcet and Nicolini, 2003](https://intro.quantecon.org/zreferences.html#id295)] and  [[Sargent *et al.*, 2009](https://intro.quantecon.org/zreferences.html#id294)] extended that work and applied it to study recurrent high-inflation episodes in Latin America.
+  +>
+  +>[[Marcet and Nicolini, 2003](https://intro.quantecon.org/zreferences.html#id295)] and  [[Sargent *et al.*, 2009](https://intro.quantecon.org/zreferences.html#id294)] extended that work and applied it to study recurrent high-inflation episodes in Latin America.
+##### lake_model_intro.ipynb
+META date: 1796547608.9408126 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### linear_equations.ipynb
+META date: 1796547608.983705 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[52:53] new[52:53]
+  -independence [here](https://python.quantecon.org/linear_algebra.html#linear-independence).
+  -
+  -But these details are not needed in what follows.
+  +>independence [here](https://python.quantecon.org/linear_algebra.html#linear-independence).
+  +>
+  +>But these details are not needed in what follows.
+##### lln_clt_intro.ipynb
+META date: 1796547609.0129936 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[36:37] new[36:37]
+  +
+  -where IID fails but the LLN still holds.
+  -
+  -We will show an example in the [exercise](#lln_ex3).
+  +>where IID fails but the LLN still holds.
+  +>
+  +>We will show an example in the [exercise](#lln_ex3).
+CHUNK replace old[50:51] new[50:51]
+  TYPE code -> markdown
+  +```python3
+  +```
+##### long_run_growth.ipynb
+META date: 1796547609.0626001 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[20:21] new[20:21]
+  -
+  -They are also known as Geary-Khamis dollars (GK Dollars).
+  +>
+  +>They are also known as Geary-Khamis dollars (GK Dollars).
+##### lp_intro.ipynb
+META date: 1796547609.1004114 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[4:5] new[4:5]
+  -In another lecture, we will employ the linear programming method to solve the
+  -[optimal transport problem](https://tools-techniques.quantecon.org/opt_transport.html).
+  +>**See also**
+  +>
+  +>In another lecture, we will employ the linear programming method to solve the
+  +>[optimal transport problem](https://tools-techniques.quantecon.org/opt_transport.html).
+CHUNK replace old[35:36] new[35:36]
+  -`linprog` reports them directly: for the primal solve `res_ex1`, the array `res_ex1.ineqlin.marginals` holds the (signed) shadow prices of the inequality constraints.
+  +>`linprog` reports them directly: for the primal solve `res_ex1`, the array `res_ex1.ineqlin.marginals` holds the (signed) shadow prices of the inequality constraints.
+##### markov_chains_I.ipynb
+META date: 1796547609.1890495 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[79:80] new[79:80]
+  TYPE code -> markdown
+  +```python
+  +```
+##### markov_chains_II.ipynb
+META date: 1796547609.236075 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[34:35] new[34:35]
+  TYPE code -> markdown
+  +```python
+  +```
+##### mle_intro.ipynb
+META date: 1796547609.294814 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### mobility.ipynb
+META date: 1796547609.5277934 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[4:5] new[4:5]
+  -
+  -That paper collects the standard mobility measures in one place, applies them to US wealth data, and then asks whether workhorse macroeconomic models can reproduce what it finds.
+  +>
+  +>That paper collects the standard mobility measures in one place, applies them to US wealth data, and then asks whether workhorse macroeconomic models can reproduce what it finds.
+CHUNK replace old[17:18] new[17:18]
+  -
+  -They arise when a chain reverses ranks *systematically* — for example a matrix that sends the poorest quintile to the richest with probability one moves households around more than pure chance does.
+  -
+  -So 1 marks origin independence, not a maximum.
+  -
+  -Such systematic reversal is unusual in ordinary market economies, where wealth is persistent and estimated mobility matrices put most of their mass on or near the diagonal.
+  -
+  -All of the empirical matrices we study below score well below 1.
+  +>
+  +>They arise when a chain reverses ranks *systematically* — for example a matrix that sends the poorest quintile to the richest with probability one moves households around more than pure chance does.
+  +>
+  +>So 1 marks origin independence, not a maximum.
+  +>
+  +>Such systematic reversal is unusual in ordinary market economies, where wealth is persistent and estimated mobility matrices put most of their mass on or near the diagonal.
+  +>
+  +>All of the empirical matrices we study below score well below 1.
+CHUNK replace old[39:40] new[39:40]
+  -
+  -The first-step argument in [(51.5)](#equation-mfp-recursion) is equivalent and easier to remember.
+  +>
+  +>The first-step argument in [(51.5)](#equation-mfp-recursion) is equivalent and easier to remember.
+CHUNK replace old[117:118] new[117:118]
+  -
+  -Readers should consult [[Shorrocks, 1978](https://intro.quantecon.org/zreferences.html#id305)] directly.
+  +>
+  +>Readers should consult [[Shorrocks, 1978](https://intro.quantecon.org/zreferences.html#id305)] directly.
+##### money_inflation.ipynb
+META date: 1796547609.5780458 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[25:26] new[25:26]
+  -
+  -Its hump shape indicates that there are typically two tax rates that yield the same amount of revenue.
+  -
+  -This is due to two countervailing courses, one being that raising a tax rate typically decreases the **base** of the tax as people take decisions to reduce their exposure to the tax.
+  +>
+  +>Its hump shape indicates that there are typically two tax rates that yield the same amount of revenue.
+  +>
+  +>This is due to two countervailing courses, one being that raising a tax rate typically decreases the **base** of the tax as people take decisions to reduce their exposure to the tax.
+##### money_inflation_nonlinear.ipynb
+META date: 1796547609.617792 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### monte_carlo.ipynb
+META date: 1796547609.6473267 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### msy_fishery.ipynb
+META date: 1796547609.7171562 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[38:40] new[38:40]
+  -
+  -For large $ r $ the yearly model can overshoot and oscillate — even behave
+  -chaotically [[May, 1976](https://intro.quantecon.org/zreferences.html#id300)] — but that is an artifact of the one-year time step,
+  -not the biology.
+  -
+  -The continuous-time version in the next section converges smoothly for *any*
+  -$ r > 0 $, which is one reason it is the textbook standard.
+  +>
+  +>For large $ r $ the yearly model can overshoot and oscillate — even behave
+  +>chaotically [[May, 1976](https://intro.quantecon.org/zreferences.html#id300)] — but that is an artifact of the one-year time step,
+  +>not the biology.
+  +>
+  +>The continuous-time version in the next section converges smoothly for *any*
+  +>$ r > 0 $, which is one reason it is the textbook standard.
+  -
+  -A single control — here fishing effort, there the savings rate — picks one
+  -point on a one-parameter family of steady states.
+  -
+  -The sustainable flow — here the yield, there consumption — is hump-shaped in
+  -that control, and the optimum sits at an interior peak.
+  -
+  -Over-fishing is then the exact analogue of over-saving (dynamic inefficiency):
+  -more of the control, less of the flow.
+  +>
+  +>A single control — here fishing effort, there the savings rate — picks one
+  +>point on a one-parameter family of steady states.
+  +>
+  +>The sustainable flow — here the yield, there consumption — is hump-shaped in
+  +>that control, and the optimum sits at an interior peak.
+  +>
+  +>Over-fishing is then the exact analogue of over-saving (dynamic inefficiency):
+  +>more of the control, less of the flow.
+##### networks.ipynb
+META date: 1796547609.8463075 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### observed_distributions.ipynb
+META date: 1796547609.887206 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[24:26] new[24:26]
+  -counted as 100.
+  -
+  -This is not a negligible group in Japan: it accounts for 3.3% of all deaths and
+  -5.7% of female deaths.
+  -
+  -We will see it below as a spike at the right-hand end of the histograms, which
+  -is an artifact of how the data are recorded rather than a feature of the data.
+  +>counted as 100.
+  +>
+  +>This is not a negligible group in Japan: it accounts for 3.3% of all deaths and
+  +>5.7% of female deaths.
+  +>
+  +>We will see it below as a spike at the right-hand end of the histograms, which
+  +>is an artifact of how the data are recorded rather than a feature of the data.
+  -adjust the estimates in different ways.
+  -
+  -The Pandas methods `x.skew()` and `x.kurt()` apply such adjustments, so they do
+  -not agree exactly with the formulas above, while `scipy.stats.skew` and
+  -`scipy.stats.kurtosis` use the plain $ 1/n $ versions.
+  -
+  -The differences are small when $ n $ is large.
+  -
+  -Recall also that `scipy.stats.kurtosis` returns $ \hat K - 3 $ rather than
+  -$ \hat K $, which is why we read its output as the excess kurtosis.
+  +>adjust the estimates in different ways.
+  +>
+  +>The Pandas methods `x.skew()` and `x.kurt()` apply such adjustments, so they do
+  +>not agree exactly with the formulas above, while `scipy.stats.skew` and
+  +>`scipy.stats.kurtosis` use the plain $ 1/n $ versions.
+  +>
+  +>The differences are small when $ n $ is large.
+  +>
+  +>Recall also that `scipy.stats.kurtosis` returns $ \hat K - 3 $ rather than
+  +>$ \hat K $, which is why we read its output as the excess kurtosis.
+CHUNK replace old[95:96] new[95:96]
+  -
+  -Many dependent samples work perfectly well — the monthly returns we
+  -histogrammed above are certainly not independent, since volatile months tend to
+  -follow volatile months.
+  -
+  -What matters is that new observations keep bringing new information, which the
+  -example above destroys entirely.
+  -
+  -The general question of what a sample can tell us about its distribution is
+  -taken up in [LLN and CLT](https://intro.quantecon.org/lln_clt_intro.html).
+  +>
+  +>Many dependent samples work perfectly well — the monthly returns we
+  +>histogrammed above are certainly not independent, since volatile months tend to
+  +>follow volatile months.
+  +>
+  +>What matters is that new observations keep bringing new information, which the
+  +>example above destroys entirely.
+  +>
+  +>The general question of what a sample can tell us about its distribution is
+  +>taken up in [LLN and CLT](https://intro.quantecon.org/lln_clt_intro.html).
+##### olg.ipynb
+META date: 1796547609.9265532 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### prob_dist.ipynb
+META date: 1796547609.9620576 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[11:12] new[11:12]
+  -
+  -For example, `scipy.stats.kurtosis` returns the excess kurtosis by default, rather than the kurtosis.
+  -
+  -(Set `fisher=False` to obtain the kurtosis.)
+  +>
+  +>For example, `scipy.stats.kurtosis` returns the excess kurtosis by default, rather than the kurtosis.
+  +>
+  +>(Set `fisher=False` to obtain the kurtosis.)
+##### pv.ipynb
+META date: 1796547609.9891572 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### scalar_dynam.ipynb
+META date: 1796547610.0148165 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### schelling.ipynb
+META date: 1796547610.03404 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### short_path.ipynb
+META date: 1796547610.0508766 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[15:16] new[15:16]
+  -integers, so consider replacing `np.equal()` with `np.allclose()`.
+  +>integers, so consider replacing `np.equal()` with `np.allclose()`.
+##### simple_linear_regression.ipynb
+META date: 1796547610.4633102 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### solow.ipynb
+META date: 1796547610.4863634 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### status.ipynb
+META date: 1796547610.490663 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### supply_demand_heterogeneity.ipynb
+META date: 1796547610.5194693 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[44:45] new[44:45]
+  -
+  -Preferences with this property take the **Gorman form**.
+  -
+  -Without it, the equilibrium price vector would depend on the distribution of wealth, and no representative consumer would exist.
+  -
+  -The representative consumer computes prices.
+  -
+  -It tells us nothing about how goods are distributed among individual consumers, and its utility is not a social welfare function.
+  +>
+  +>Preferences with this property take the **Gorman form**.
+  +>
+  +>Without it, the equilibrium price vector would depend on the distribution of wealth, and no representative consumer would exist.
+  +>
+  +>The representative consumer computes prices.
+  +>
+  +>It tells us nothing about how goods are distributed among individual consumers, and its utility is not a social welfare function.
+##### supply_demand_multiple_goods.ipynb
+META date: 1796547610.5708525 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[5:6] new[5:6]
+  -
+  -The second differentiates a vector with respect to a vector and returns an $ n \times n $ matrix.
+  -
+  -We use the first and third formulas below.
+  +>
+  +>The second differentiates a vector with respect to a vector and returns an $ n \times n $ matrix.
+  +>
+  +>We use the first and third formulas below.
+CHUNK replace old[8:9] new[8:9]
+  -
+  -A Hicksian demand curve minimizes expenditure $ p^\top c $ subject to attaining a given utility level, so scaling all prices by a common positive factor leaves it unchanged.
+  -
+  -Its matrix of slopes $ S $ satisfies $ S p = 0 $.
+  -
+  -The Frisch slopes $ -\mu (\Pi^\top \Pi)^{-1} $ do not.
+  -
+  -Freezing the marginal utility of wealth differs from freezing utility.
+  +>
+  +>A Hicksian demand curve minimizes expenditure $ p^\top c $ subject to attaining a given utility level, so scaling all prices by a common positive factor leaves it unchanged.
+  +>
+  +>Its matrix of slopes $ S $ satisfies $ S p = 0 $.
+  +>
+  +>The Frisch slopes $ -\mu (\Pi^\top \Pi)^{-1} $ do not.
+  +>
+  +>Freezing the marginal utility of wealth differs from freezing utility.
+CHUNK replace old[13:14] new[13:14]
+  -
+  -For larger problems, solve the linear system directly with `numpy.linalg.solve`, as in [Linear Equations and Matrix Algebra](https://intro.quantecon.org/linear_equations.html).
+  +>
+  +>For larger problems, solve the linear system directly with `numpy.linalg.solve`, as in [Linear Equations and Matrix Algebra](https://intro.quantecon.org/linear_equations.html).
+CHUNK replace old[61:62] new[61:62]
+  -
+  -Holding $ \Pi^\top \Pi $ at $ I $ and letting only $ \Pi^\top b $ change gives $ \Delta c = (0.99, 0.05) $.
+  -
+  -Holding $ \Pi^\top \Delta b $ at $ (2,0) $ and letting only $ \Pi^\top \Pi $ change gives $ \Delta c = (1.32, -0.70) $.
+  -
+  -The two together give $ \Delta c = (1.11, -0.30) $.
+  +>
+  +>Holding $ \Pi^\top \Pi $ at $ I $ and letting only $ \Pi^\top b $ change gives $ \Delta c = (0.99, 0.05) $.
+  +>
+  +>Holding $ \Pi^\top \Delta b $ at $ (2,0) $ and letting only $ \Pi^\top \Pi $ change gives $ \Delta c = (1.32, -0.70) $.
+  +>
+  +>The two together give $ \Delta c = (1.11, -0.30) $.
+CHUNK replace old[79:80] new[79:80]
+  -
+  -With several goods, off-diagonal elements of $ \Pi $ or $ J $ can lead a monopolist to produce more of one good than a competitive industry would.
+  -
+  -The welfare comparison survives.
+  -
+  -The monopoly quantity vector does not maximize the planner’s criterion, so total surplus falls under monopoly.
+  +>
+  +>With several goods, off-diagonal elements of $ \Pi $ or $ J $ can lead a monopolist to produce more of one good than a competitive industry would.
+  +>
+  +>The welfare comparison survives.
+  +>
+  +>The monopoly quantity vector does not maximize the planner’s criterion, so total surplus falls under monopoly.
+##### tax_smooth.ipynb
+META date: 1796547610.613003 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### time_series_with_matrices.ipynb
+META date: 1796547610.6438515 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[5:6] new[5:6]
+  -equation, we require two *boundary conditions* that can take the form
+  -either of two *initial conditions*, two *terminal conditions* or
+  -possibly one of each.
+  +>equation, we require two *boundary conditions* that can take the form
+  +>either of two *initial conditions*, two *terminal conditions* or
+  +>possibly one of each.
+CHUNK replace old[19:20] new[19:20]
+  -`np.linalg.inv` directly.
+  -However, stability is not an issue for this small example. Moreover, we will
+  -repeatedly use `A_inv` in what follows, so there is added value in computing
+  -it directly.
+  +>`np.linalg.inv` directly.
+  +>However, stability is not an issue for this small example. Moreover, we will
+  +>repeatedly use `A_inv` in what follows, so there is added value in computing
+  +>it directly.
+##### troubleshooting.ipynb
+META date: 1796547610.6486192 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### unpleasant.ipynb
+META date: 1796547610.699918 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### wealth_tax.ipynb
+META date: 1796547610.7802348 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### zreferences.ipynb
+META date: 1796547610.8020124 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+notebooks: 63 in both, 63 differ

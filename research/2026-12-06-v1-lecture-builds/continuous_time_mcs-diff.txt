@@ -1,0 +1,120 @@
+##### ergodicity.ipynb
+META date: 1796547598.938197 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[19:20] new[19:20]
+  -common to assume that the chain is aperiodic.
+  -
+  -This needs to be assumed on top of irreducibility if one wishes to rule out
+  -all dependence on initial conditions.
+  -
+  -[Corollary 8.1](#perimposs) shows that periodicity is not a concern for irreducible
+  -continuous time Markov chains.
+  -
+  -Positive probability flow from $ x $ to $ y $ at some $ t > 0 $ immediately implies
+  -positive flow for all $ t > 0 $.
+  +>common to assume that the chain is aperiodic.
+  +>
+  +>This needs to be assumed on top of irreducibility if one wishes to rule out
+  +>all dependence on initial conditions.
+  +>
+  +>[Corollary 8.1](#perimposs) shows that periodicity is not a concern for irreducible
+  +>continuous time Markov chains.
+  +>
+  +>Positive probability flow from $ x $ to $ y $ at some $ t > 0 $ immediately implies
+  +>positive flow for all $ t > 0 $.
+##### generators.ipynb
+META date: 1796547598.9837754 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[2:4] new[2:4]
+  -  bound.<sup><a href=#footnotepp id=footnotepp-link>[1]</a></sup>  
+  +  bound.<sup><a id='footnotepp-link'></a>[[1]](#footnotepp)</sup>  
+  -the problem of solving linear ODEs in infinite dimensional spaces.<sup><a href=#fnpde id=fnpde-link>[2]</a></sup>
+  +the problem of solving linear ODEs in infinite dimensional spaces.<sup><a id='fnpde-link'></a>[[2]](#fnpde)</sup>
+CHUNK replace old[6:7] new[6:7]
+  -- For each $ A \in \linop $, the operator $ e^A $ is a well defined element of $ \linop $ with $ \| e^A \| \leq e^{\| A \|} $.<sup><a href=#fncoex id=fncoex-link>[3]</a></sup>  
+  +- For each $ A \in \linop $, the operator $ e^A $ is a well defined element of $ \linop $ with $ \| e^A \| \leq e^{\| A \|} $.<sup><a id='fncoex-link'></a>[[3]](#fncoex)</sup>  
+CHUNK replace old[15:16] new[15:16]
+  -In what follows we abbreviate “uniformly continuous” to UC.<sup><a href=#ucnote id=ucnote-link>[4]</a></sup>
+  +In what follows we abbreviate “uniformly continuous” to UC.<sup><a id='ucnote-link'></a>[[4]](#ucnote)</sup>
+CHUNK replace old[18:19] new[18:19]
+  -circumvented.<sup><a href=#fnhy id=fnhy-link>[5]</a></sup>
+  +circumvented.<sup><a id='fnhy-link'></a>[[5]](#fnhy)</sup>
+CHUNK replace old[28:29] new[28:29]
+  -<p><a id=footnotepp href=#footnotepp-link><strong>[1]</strong></a> In fact a major concern with queues is that their length does not explode. This issue cannot be properly explored unless the state space is allowed to be infinite.
+  +<a id='footnotepp'></a>
+  +**[[1]](#footnotepp-link)** In fact a major concern with queues is that their length does not explode. This issue cannot be properly explored unless the state space is allowed to be infinite.
+  -<p><a id=fnpde href=#fnpde-link><strong>[2]</strong></a> An excellent introduction to operator semigroups, combined with
+  +<a id='fnpde'></a>
+  +**[[2]](#fnpde-link)** An excellent introduction to operator semigroups, combined with
+  -<p><a id=fncoex href=#fncoex-link><strong>[3]</strong></a> Convergence of the sum in [(6.3)](#equation-opexpo) follows from boundedness of $ A $ and the fact that $ \linop $ is a Banach space.
+  +<a id='fncoex'></a>
+  +**[[3]](#fncoex-link)** Convergence of the sum in [(6.3)](#equation-opexpo) follows from boundedness of $ A $ and the fact that $ \linop $ is a Banach space.
+  -<p><a id=ucnote href=#ucnote-link><strong>[4]</strong></a> Be careful: the definition of a UC semigroup requires that
+  +<a id='ucnote'></a>
+  +**[[4]](#ucnote-link)** Be careful: the definition of a UC semigroup requires that
+  -<p><a id=fnhy href=#fnhy-link><strong>[5]</strong></a> An excellent treatment of the general theory of $ C_0 $ semigroups, can be found in [[Bobrowski, 2005](https://continuous-time-mcs.quantecon.org/zreferences.html#id7)].
+  +<a id='fnhy'></a>
+  +**[[5]](#fnhy-link)** An excellent treatment of the general theory of $ C_0 $ semigroups, can be found in [[Bobrowski, 2005](https://continuous-time-mcs.quantecon.org/zreferences.html#id7)].
+##### intro.ipynb
+META date: 1796547598.9891934 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### kolmogorov_bwd.ipynb
+META date: 1796547599.0188546 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[34:35] new[34:35]
+  TYPE code -> markdown
+  +```ipython3
+  +```
+##### kolmogorov_fwd.ipynb
+META date: 1796547599.1648135 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### markov_prop.ipynb
+META date: 1796547599.219675 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[10:11] new[10:11]
+  -goes by.<sup><a href=#footnote1 id=footnote1-link>[1]</a></sup>
+  +goes by.<sup><a id='footnote1-link'></a>[[1]](#footnote1)</sup>
+CHUNK replace old[17:18] new[17:18]
+  -The proof of the semigroup property is a solved exercise below.<sup><a href=#footnote2 id=footnote2-link>[2]</a></sup>
+  +The proof of the semigroup property is a solved exercise below.<sup><a id='footnote2-link'></a>[[2]](#footnote2)</sup>
+CHUNK replace old[45:46] new[45:46]
+  -<p><a id=footnote1 href=#footnote1-link><strong>[1]</strong></a> On a technical level, right continuity of paths for $ (X_t) $ implies condition 2, as proved in Theorem 2.12 of [[Liggett, 2010](https://continuous-time-mcs.quantecon.org/zreferences.html#id8)].  Right continuity of paths allows for jumps, but insists on only finitely many jumps in any bounded interval.
+  +<a id='footnote1'></a>
+  +**[[1]](#footnote1-link)** On a technical level, right continuity of paths for $ (X_t) $ implies condition 2, as proved in Theorem 2.12 of [[Liggett, 2010](https://continuous-time-mcs.quantecon.org/zreferences.html#id8)].  Right continuity of paths allows for jumps, but insists on only finitely many jumps in any bounded interval.
+  -<p><a id=footnote2 href=#footnote2-link><strong>[2]</strong></a> In the definition of $ P_t $ in [(3.9)](#equation-poissemi), we use the convention that $ 0^0 = 1 $, which leads to $ P_0 = I $ and $ \lim_{t \to 0} P_t(j, k) = I(j,k) $ for all $ j,k $.  These facts, along with the semigroup property, imply that $ (P_t) $ is a valid Markov semigroup.
+  +<a id='footnote2'></a>
+  +**[[2]](#footnote2-link)** In the definition of $ P_t $ in [(3.9)](#equation-poissemi), we use the convention that $ 0^0 = 1 $, which leads to $ P_0 = I $ and $ \lim_{t \to 0} P_t(j, k) = I(j,k) $ for all $ j,k $.  These facts, along with the semigroup property, imply that $ (P_t) $ is a valid Markov semigroup.
+##### memoryless.ipynb
+META date: 1796547599.2394366 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### poisson.ipynb
+META date: 1796547599.2757344 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### status.ipynb
+META date: 1796547599.283495 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+##### uc_mc_semigroups.ipynb
+META date: 1796547599.3166654 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+CHUNK replace old[3:4] new[3:4]
+  -However, the sum in [(7.3)](#equation-imislo) is not always well defined.<sup><a href=#fnim id=fnim-link>[1]</a></sup>
+  +However, the sum in [(7.3)](#equation-imislo) is not always well defined.<sup><a id='fnim-link'></a>[[1]](#fnim)</sup>
+CHUNK replace old[33:34] new[33:34]
+  -<p><a id=fnim href=#fnim-link><strong>[1]</strong></a> Previously, we introduced the notion of an intensity matrix when $ S $
+  +<a id='fnim'></a>
+  +**[[1]](#fnim-link)** Previously, we introduced the notion of an intensity matrix when $ S $
+##### zreferences.ipynb
+META date: 1796547599.3222425 -> null
+META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python", "language": "python", "name": "python3"}
+META language_info: null -> {"name": "python"}
+notebooks: 11 in both, 11 differ

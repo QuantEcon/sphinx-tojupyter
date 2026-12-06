@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Removed
 - **The `jupyter` builder no longer executes notebooks** (#81). Execute them with myst-nb (`nb_execution_mode`), nbconvert or Jupyter Book. `tojupyter_execute_notebooks` and `tojupyter_download_nb_execute` have no effect, and the `executed/` and `reports/` folders are no longer written. A project that still sets either option, in `conf.py` or with `-D` as jupyter-book passes a `_config.yml`, gets one warning naming it, which `suppress_warnings = ["tojupyter.removed_option"]` silences. The `jupyterpdf` builder still executes the notebooks it converts
+- **The `jupyter` builder no longer builds websites** (#81, #1). Build them with Jupyter Book or Sphinx's `html` builder. `tojupyter_make_site`, `tojupyter_generate_html`, `tojupyter_html_template`, `tojupyter_theme`, `tojupyter_theme_path` and `tojupyter_nextprev_ignore` have no effect. The `html/` folder and the notebooks' `next_doc` and `prev_doc` metadata are no longer written
+- **The `jupyter` builder writes one set of notebooks.** `tojupyter_download_nb`, which wrote a second set to `_downloads/`, has no effect. So do `tojupyter_download_nb_urlpath` and `tojupyter_download_nb_image_urlpath`: set the notebooks' links and images with `tojupyter_urlpath` and `tojupyter_image_urlpath`. Each of these options warns as removed, as above
 
 ## [0.8.0] - 2026-12-06
 

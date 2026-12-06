@@ -9,8 +9,6 @@ from ..writers.jupyter import JupyterWriter
 from sphinx.builders import Builder
 from sphinx.util.console import bold, darkgreen, brown
 from sphinx.util.fileutil import copy_asset
-from ..writers.make_site import MakeSiteWriter
-from ..writers.convert import convertToHtmlWriter
 from sphinx.util import logging
 import time
 from ..writers.utils import copy_dependencies
@@ -25,14 +23,9 @@ class JupyterBuilder(Builder):
     allow_parallel = True
 
     _writer_class = JupyterWriter
-    _make_site_class = MakeSiteWriter
     logger = logging.getLogger(__name__)
 
     def init(self):
-        ### initializing required classes
-        self._make_site_class = MakeSiteWriter(self)
-        self.downloadsdir = str(self.outdir) + "/_downloads"
-
         # Check default language is defined in the jupyter kernels
         def_lng = self.config["tojupyter_default_lang"]
         if  def_lng not in self.config["tojupyter_kernels"]:
@@ -76,7 +69,7 @@ class JupyterBuilder(Builder):
         self.docname = docname
         doctree = doctree.deepcopy()
         destination = docutils.io.StringOutput(encoding="utf-8")
-        ### print an output for downloading notebooks as well with proper links if variable is set
+        ### links and images point to tojupyter_urlpath and tojupyter_image_urlpath, if set
         if "tojupyter_urlpath" in self.config:
             self.writer._set_ref_urlpath(self.config["tojupyter_urlpath"])
         else:
@@ -85,23 +78,6 @@ class JupyterBuilder(Builder):
             self.writer._set_tojupyter_image_urlpath((self.config["tojupyter_image_urlpath"]))
         else:
             self.writer._set_tojupyter_image_urlpath(None)
-        if "tojupyter_download_nb" in self.config and self.config["tojupyter_download_nb"]:
-
-            outfilename = os.path.join(self.downloadsdir, os_path(docname) + self.out_suffix)
-            ensuredir(os.path.dirname(outfilename))
-            self.writer._set_ref_urlpath(self.config["tojupyter_download_nb_urlpath"])
-            self.writer._set_tojupyter_image_urlpath((self.config["tojupyter_download_nb_image_urlpath"]))
-            self.writer.write(doctree, destination)
-
-            # get a NotebookNode object from a string
-            nb = nbformat.reads(self.writer.output, as_version=4)
-            nb = self.update_Metadata(docname, nb)
-            try:
-                with codecs.open(outfilename, "w", "utf-8") as f:
-                    self.writer.output = nbformat.writes(nb, version=4)
-                    f.write(self.writer.output)
-            except (IOError, OSError) as err:
-                self.warn("error writing file %s: %s" % (outfilename, err))
 
         ### write the notebook
         self.writer.write(doctree, destination)
@@ -109,11 +85,6 @@ class JupyterBuilder(Builder):
         # get a NotebookNode object from a string
         nb = nbformat.reads(self.writer.output, as_version=4)
         nb = self.update_Metadata(docname, nb)
-
-        if (self.config['tojupyter_generate_html']):
-            language_info = nb.metadata.kernelspec.language
-            self._convert_class = convertToHtmlWriter(self)
-            self._convert_class.convert(nb, docname, language_info, self.outdir)
 
         ### mkdir if the directory does not exist
         outfilename = os.path.join(self.outdir, os_path(docname) + self.out_suffix)
@@ -128,59 +99,6 @@ class JupyterBuilder(Builder):
 
     def update_Metadata(self, docname, nb):
         """Update Metadata for Jupyter Notebook"""
-        if "tojupyter_make_site" in self.config and self.config['tojupyter_make_site']:
-            # Set Next and Previous
-            relations = self.env.collect_relations()
-            related = relations.get(docname)
-            titles = self.env.titles
-            if related and related[2]:
-                try:
-                    link = self.get_relative_uri(docname, related[2])
-                    # link is document uri (i.e. docname) as specified in index
-                    if link in self.config.tojupyter_nextprev_ignore:
-                        pass
-                    else:
-                        title_relation = titles[related[2]]
-                        # Filter out non-text elements like index entries
-                        if len(title_relation.children) > 1:
-                            text_nodes = [item for item in title_relation if isinstance(item, docutils.nodes.Text)]
-                            title = "".join([item.astext() for item in text_nodes])
-                        else:
-                            title = title_relation.children[0].astext()
-                        # Set next_doc metadata
-                        next_doc = {
-                            'link': link,
-                            'title': title
-                        }
-                        nb.metadata.next_doc = next_doc
-                except KeyError:
-                    self.logger.warning(
-                        "[NB Metadata] No next_doc relation is found for: {}"
-                        .format(docname))
-            if related and related[1]:
-                try:
-                    link = self.get_relative_uri(docname, related[1])
-                    # link is document uri (i.e. docname) as specified in index
-                    if link in self.config.tojupyter_nextprev_ignore:
-                        pass
-                    else:
-                        title_relation = titles[related[1]]
-                        # Filter out non-text elements like index entries
-                        if len(title_relation.children) > 1:
-                            text_nodes = [item for item in title_relation if isinstance(item, docutils.nodes.Text)]
-                            title = "".join([item.astext() for item in text_nodes])
-                        else:
-                            title = title_relation.children[0].astext()
-                        # Set prev_doc metadata
-                        prev_doc = {
-                            'link': link,
-                            'title': title
-                        }
-                        nb.metadata.prev_doc = prev_doc
-                except KeyError:
-                    self.logger.warning(
-                        "[NB Metadata] No prev_doc relation is found for: {}"
-                        .format(docname))
         # Set Compile Datetime
         nb.metadata.date = time.time()
         return nb
@@ -204,6 +122,3 @@ class JupyterBuilder(Builder):
 
     def finish(self):
         self.finish_tasks.add_task(self.copy_static_files)
-
-        if "tojupyter_make_site" in self.config and self.config['tojupyter_make_site']:
-            self._make_site_class.build_website(self)

@@ -88,12 +88,26 @@ REMOVED = _Removed()
 NO_EXECUTION = ("sphinx-tojupyter no longer executes notebooks. Execute them with "
                 "myst-nb (nb_execution_mode), nbconvert or Jupyter Book")
 
+NO_WEBSITE = ("sphinx-tojupyter no longer builds websites. Build them with "
+              "Jupyter Book or Sphinx's html builder")
+ONE_NOTEBOOK_SET = ("sphinx-tojupyter writes one set of notebooks. Set its links and "
+                    "images with tojupyter_urlpath and tojupyter_image_urlpath")
+
 # Options that are still registered, so that setting one draws this
 # package's warning rather than Sphinx's "unknown config value", but no
 # longer do anything: {name: what replaces it}
 REMOVED_OPTIONS = {
     "tojupyter_execute_notebooks": NO_EXECUTION,
     "tojupyter_download_nb_execute": NO_EXECUTION,
+    "tojupyter_make_site": NO_WEBSITE,
+    "tojupyter_generate_html": NO_WEBSITE,
+    "tojupyter_html_template": NO_WEBSITE,
+    "tojupyter_theme": NO_WEBSITE,
+    "tojupyter_theme_path": NO_WEBSITE,
+    "tojupyter_nextprev_ignore": NO_WEBSITE,
+    "tojupyter_download_nb": ONE_NOTEBOOK_SET,
+    "tojupyter_download_nb_urlpath": "use tojupyter_urlpath",
+    "tojupyter_download_nb_image_urlpath": "use tojupyter_image_urlpath",
 }
 
 
@@ -140,22 +154,13 @@ def setup(app):
     app.add_config_value("tojupyter_drop_solutions", True, "jupyter")
     app.add_config_value("tojupyter_drop_tests", True, "jupyter")
     app.add_config_value("tojupyter_execute_nb", execute_nb_obj, "jupyter")
-    app.add_config_value("tojupyter_generate_html", False, "jupyter")
-    app.add_config_value("tojupyter_html_template", None, "jupyter")
-    app.add_config_value("tojupyter_make_site", False, "jupyter")
     app.add_config_value("tojupyter_dependency_lists", {}, "jupyter")
     app.add_config_value("tojupyter_threads_per_worker", 1, "jupyter")
     app.add_config_value("tojupyter_number_workers", 1, "jupyter")
     app.add_config_value("tojupyter_target_pdf", False, "jupyter")
-    app.add_config_value("tojupyter_theme", None, "jupyter")
-    app.add_config_value("tojupyter_theme_path", "theme", "jupyter")
     app.add_config_value("tojupyter_template_path", "templates", "jupyter")
     app.add_config_value("tojupyter_dependencies", None, "jupyter")
-    app.add_config_value("tojupyter_nextprev_ignore", [], "jupyter")
     app.add_config_value("tojupyter_target_html", False, "jupyter")
-    app.add_config_value("tojupyter_download_nb", False, "jupyter")
-    app.add_config_value("tojupyter_download_nb_urlpath", None, "jupyter")
-    app.add_config_value("tojupyter_download_nb_image_urlpath", None, "jupyter")
     app.add_config_value("tojupyter_images_markdown", True, "jupyter")
     app.add_config_value("tojupyter_urlpath", None, "jupyter")
     app.add_config_value("tojupyter_image_urlpath", None, "jupyter")

@@ -100,6 +100,24 @@ jupyter_pdf_excludepatterns = ["index", "404", "search"]
 This can be useful for make site when pdf construction is part of
 a broader project that supports html targets.
 
+## jupyter_template_path
+
+The folder, relative to the directory holding `conf.py`, that holds the LaTeX templates `jupyter_latex_template` and `jupyter_latex_template_book` name
+
+
+
+
+
+|Value|
+|:--------------------------------------------------------------------------------------------------:|
+|"templates" (|**|default|**|)|
+
+`conf.py` usage:
+
+```python
+jupyter_template_path = "templates"
+```
+
 ## Executing notebooks for the PDF
 
 The `jupyterpdf` builder executes the notebooks it converts. These options control that execution. The `jupyter` builder no longer executes notebooks: execute them with myst-nb (`nb_execution_mode`), nbconvert or Jupyter Book.

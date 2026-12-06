@@ -19,7 +19,6 @@ that are available in this extension:
 :maxdepth: 1
 
 config-extension-notebooks
-config-extension-html
 config-extension-coverage
 config-extension-exercise
 config-extension-pdf

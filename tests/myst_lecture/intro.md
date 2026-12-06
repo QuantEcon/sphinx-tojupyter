@@ -49,7 +49,12 @@ and it has two properties worth recording.
    \psi_t = \psi_0 e^{tQ}
    $$ (intro-sol)
 
-2. Its solution stays in the set of distributions.
+2. Its solution stays in the set of distributions, since each row of $Q$
+   sums to zero:
+
+   \begin{equation}
+   \sum_x \frac{d}{dt} \psi_t(x) = 0
+   \end{equation}
 
 Written out for each state $x$, the forward equation is a numbered amsmath
 environment, which myst-parser gives a new random label on every build:

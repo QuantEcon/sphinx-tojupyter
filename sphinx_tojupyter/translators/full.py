@@ -556,13 +556,12 @@ class JupyterTranslator(JupyterCodeTranslator, object):
 
         self.in_math_block = True
 
-        if self.in_list and "label" in node and node["label"]:
-            # remove the line break the list item's paragraph ended with, which
-            # comes before the equation's anchor if visit_target wrote one
-            if self.markdown_lines[-1].startswith("\n<a id="):
-                del self.markdown_lines[-2]
-            else:
-                self.markdown_lines.pop()
+        if self.in_list and self.markdown_lines[-1].startswith("\n<a id="):
+            # the equation's anchor opens with a line break, so remove the one
+            # the list item's paragraph ended with. Without an anchor, as for an
+            # equation whose id myst-parser made random, the break stays: it is
+            # all that keeps the equation off the item's text
+            del self.markdown_lines[-2]
 
         #check for labelled math
         if "label" in node and node["label"]:

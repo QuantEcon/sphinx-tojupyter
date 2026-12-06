@@ -286,6 +286,17 @@ def test_each_anchor_is_written_once(config, built):
     assert "fwd-flow-labelled" in anchor_check.anchors(nb)
 
 
+def test_display_math_delimiters_stand_alone(built):
+    # Jupyter reads display math from a line that holds only $$ (in a list or
+    # blockquote, after its indent or >) to the next; a $$ glued to a list
+    # item's text, as a numbered amsmath environment in a list first got once
+    # it had no anchor (#85 S4), starts no equation
+    for name, nb in anchor_check.read_notebooks(built("website")).items():
+        glued = [line for line in anchor_check.markdown(nb).splitlines()
+                 if "$$" in line and line.lstrip(" >") != "$$"]
+        assert glued == [], "{}: {}".format(name, glued)
+
+
 @pytest.mark.parametrize("config", ["website", "relative"])
 def test_code_cells_and_validity(config, built):
     # also part of test_no_problems_but_known_defects; here on their own, so

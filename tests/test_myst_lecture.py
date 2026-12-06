@@ -36,6 +36,8 @@ BUILDS = {
     "website": ["-b", "jupyter"],
     "relative": ["-b", "jupyter", "-D", "tojupyter_target_html=0"],
     "urlpath-without-slash": ["-b", "jupyter", "-D", "tojupyter_urlpath=" + URLPATH.rstrip("/")],
+    # tojupyter_target_html with no tojupyter_urlpath: relative links to .html pages
+    "html-without-urlpath": ["-b", "jupyter", "-D", "tojupyter_urlpath="],
     # Sphinx-exercise's default style titles a solution "Solution to Exercise N",
     # a link to the exercise on the same page
     "default-exercise-style": ["-b", "jupyter", "-D", "exercise_style="],
@@ -70,33 +72,7 @@ def problems(built, config):
 
 
 # The links broken today: {defect: (issue, {config: {notebook: [link text, ...]}})}
-SUBFOLDER_LINKS = {
-    "sub/ergodicity.ipynb": [
-        "again", "(1.1)", "jump chain algorithm", "Stachurski, 2009", "(2.1)",
-        "ergodicity to root section", "ergodicity to root theorem",
-        "ergodicity to root page", "ergodicity to index page"],
-    "sub/kolmogorov.fwd.ipynb": [
-        "dotted page to root section", "dotted page to sibling section",
-        "dotted page to root page", "dotted page to references"],
-}
-DOTTED_PAGE_LINKS = {
-    "index.ipynb": ["The Kolmogorov Forward Equation", "index to dotted page section"],
-    "intro.ipynb": ["intro to dotted page", "intro to dotted page section"],
-}
 DEFECTS = {
-    "link from a page in a subfolder (#31)": ("#78", {"website": SUBFOLDER_LINKS}),
-    "link to a page whose name contains a dot": ("#78", {
-        "website": DOTTED_PAGE_LINKS,
-        "relative": {**DOTTED_PAGE_LINKS, "sub/ergodicity.ipynb": ["again", "(2.1)"]},
-    }),
-    "relative link to a section with no anchor in its notebook": ("#78", {
-        "sphinx_proof": {"index.ipynb": [
-            "Theorem", "Axiom", "Lemma", "Definition", "Remark", "Conjecture", "Corollary",
-            "Algorithm", "Criterion", "Example", "Property", "Observation", "Proposition",
-            "Assumption", "Notation", "Named Theorem", "Named Definition", "Named Lemma",
-            "Unnumbered Example", "Another Numbered Theorem", "Cross-referencing",
-            "Theorem with Proof", "Simple Proof", "Proof with Class Name"]},
-    }),
     "theorem anchor": ("#79", {
         "website": {"sub/ergodicity.ipynb": ["ergodicity to same-page theorem", "Theorem 3.1"]},
         "relative": {"intro.ipynb": ["intro to sub theorem"],
@@ -186,7 +162,6 @@ def test_numref_and_untitled_ref_to_exercise_are_links(config, built):
     assert expected - present == set()
 
 
-@pytest.mark.xfail(strict=True, reason="#78: a urlpath without a trailing slash is joined without one")
 def test_urlpath_without_trailing_slash(built):
     with_slash = anchor_check.read_notebooks(built("website"))
     without = anchor_check.read_notebooks(built("urlpath-without-slash"))
@@ -194,8 +169,18 @@ def test_urlpath_without_trailing_slash(built):
         assert anchor_check.links(without[name]) == anchor_check.links(nb), name
 
 
-@pytest.mark.xfail(strict=True, reason="#78: a link to the same page gets the website prefix")
+def test_html_links_without_urlpath_are_relative(built):
+    # every link to another page is a relative .html link to a page and id of
+    # the HTML build; in-notebook links are checked in the website build
+    found = [p for p in anchor_check.check(built("html-without-urlpath"), html=built("html"))
+             if not p.target.startswith("#")]
+    assert found == [], "\n".join(map(str, found))
+    nb = anchor_check.read_notebooks(built("html-without-urlpath"))["sub/ergodicity.ipynb"]
+    assert ("ergodicity to root theorem", "../intro.html#intro-thm") in anchor_check.links(nb)
+
+
 def test_solution_title_links_within_its_notebook(built):
+    # a link to a target on the same page stays an in-notebook link
     nb = anchor_check.read_notebooks(built("default-exercise-style"))["sub/ergodicity.ipynb"]
     targets = {text.strip(): target for text, target in anchor_check.links(nb)}
     assert targets["Exercise 3.1"] == "#ergodicity-ex-1"

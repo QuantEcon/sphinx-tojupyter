@@ -11,9 +11,14 @@ Define the government's one-period loss function [#f1]_
 
 History dependence has two sources: (a) the government's ability to commit [#f2]_ to a sequence of rules at time :math:`0`
 
+The recursive approach follows [LS18]_.
+
 
 .. rubric:: Footnotes
 
 .. [#f1] The problem assumes that there are no cross products between states and controls in the return function.  A simple transformation  converts a problem whose return function has cross products into an equivalent problem that has no cross products.
 
-.. [#f2] The government would make different choices were it to choose sequentially, that is,  were it to select its time :math:`t` action at time :math:`t`.
+.. [#f2] The government would make different choices were it to choose sequentially, that is,  were it to select its time :math:`t` action at time :math:`t`; see `QuantEcon <https://quantecon.org>`_.
+
+.. [LS18] Lars Ljungqvist and Thomas J. Sargent. *Recursive Macroeconomic Theory*, with prices at
+   time :math:`t` throughout. `MIT Press <https://mitpress.mit.edu>`_, 2018.

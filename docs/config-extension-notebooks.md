@@ -278,6 +278,7 @@ Supported Features:
 
 1. html based table support
 1. image inclusion as `html` figures
+1. a link from each footnote back to where it is cited
 
 `conf.py` usage:
 

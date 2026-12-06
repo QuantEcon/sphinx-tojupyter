@@ -138,3 +138,52 @@ def test_admonitions_are_labelled_blockquotes(built):
     text = markdown_of(out, "intro.ipynb")
     assert "<a id='intro-expm'></a>\n\n>**Matrix exponentials**\n>\n>SciPy computes" in text
     assert not re.search(r"^#+ Matrix exponentials", text, re.M)
+
+
+# a footnote's or citation's anchor and label, as the writer puts them
+FOOTNOTE_LABEL = re.compile(r"<a id='([^']+)'></a>\n(?:\*\*\[|\\\[)")
+# for each fixture: footnotes and citations whose math and link must render,
+# without tojupyter_target_html (base) and with it (myst_lecture)
+FOOTNOTE_CASES = {
+    "base": [("footnotes.ipynb", "f2", "https://quantecon.org", "t"),
+             ("footnotes.ipynb", "ls18", "https://mitpress.mit.edu", "t")],
+    "myst_lecture": [("intro.ipynb", "qnote", "https://quantecon.org", r"Q \mathbb{1} = 0")],
+}
+
+
+def parse_markdown(source):
+    """The inline content of each paragraph, and each HTML block, of a markdown cell."""
+    from markdown_it import MarkdownIt
+    from mdit_py_plugins.dollarmath import dollarmath_plugin
+    tokens = MarkdownIt("commonmark").use(dollarmath_plugin).parse(source)
+    paragraphs = [tokens[i + 1] for i, token in enumerate(tokens) if token.type == "paragraph_open"]
+    return paragraphs, [token.content for token in tokens if token.type == "html_block"]
+
+
+@pytest.mark.parametrize("fixture", FIXTURES)
+def test_footnotes_and_citations_are_markdown(fixture, built):
+    """Each footnote and citation is a markdown paragraph, so its math and links render (#84 S8)."""
+    pytest.importorskip("mdit_py_plugins.dollarmath")
+    _, out = built(fixture)
+    found = {}
+    for name in references.notebooks(out):
+        cells = json.loads((out / name).read_text(encoding="utf-8"))["cells"]
+        for cell in cells:
+            if cell["cell_type"] != "markdown":
+                continue
+            source = "".join(cell["source"])
+            paragraphs, html = parse_markdown(source)
+            assert not [block for block in html if "<a id=" in block], name
+            for anchor in FOOTNOTE_LABEL.findall(source):
+                start = "<a id='{}'></a>".format(anchor)
+                inline = [p for p in paragraphs if p.content.startswith(start)]
+                assert len(inline) == 1, (name, anchor)
+                unparsed = [child.content for child in inline[0].children
+                            if child.type == "text" and ("$" in child.content or "](" in child.content)]
+                assert unparsed == [], (name, anchor)
+                found[name, anchor] = inline[0].children
+    for name, anchor, href, math in FOOTNOTE_CASES.get(fixture, []):
+        children = found.get((name, anchor))
+        assert children is not None, "{} has no footnote or citation {}".format(name, anchor)
+        assert href in [child.attrGet("href") for child in children if child.type == "link_open"]
+        assert math in [child.content.strip() for child in children if child.type == "math_inline"]

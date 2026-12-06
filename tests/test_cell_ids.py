@@ -2,7 +2,7 @@
 import nbformat
 from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 
-from sphinx_tojupyter.builders.jupyter import stable_cell_ids
+from sphinx_tojupyter.builder import stable_cell_ids
 
 
 def notebook(*sources):

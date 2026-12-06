@@ -1,8 +1,8 @@
 import docutils.writers
 import nbformat
 
-from .translate_code import JupyterCodeTranslator
-from .translate_all import JupyterTranslator
+from .translators.code import JupyterCodeTranslator
+from .translators.full import JupyterTranslator
 from sphinx.util import logging
 
 logger = logging.getLogger(__name__)

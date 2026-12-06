@@ -6,12 +6,12 @@ import docutils
 
 import nbformat
 from sphinx.util.osutil import ensuredir, os_path
-from ..writers.jupyter import JupyterWriter
+from .writer import JupyterWriter
 from sphinx.builders import Builder
 from sphinx.util.console import bold, darkgreen, brown
 from sphinx.util.fileutil import copy_asset
 from sphinx.util import logging
-from ..writers.utils import copy_dependencies
+from .utils import copy_dependencies
 
 class JupyterBuilder(Builder):
     """

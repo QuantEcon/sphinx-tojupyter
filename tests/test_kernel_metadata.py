@@ -4,6 +4,9 @@
 kernel, and `language_info.name` is set from it. A kernelspec in the page's own
 metadata (a MyST notebook's front matter, a .ipynb file's metadata) wins over
 `tojupyter_kernels`, whose default is a `python3` kernel.
+
+A page with no title builds without a warning, and a language with no kernelspec
+in `tojupyter_kernels` warns with its name (#116).
 """
 import json
 import subprocess
@@ -42,7 +45,8 @@ x = 1
 MYST_PAGE = "# Page\n\nNo front matter.\n"
 
 
-def build(tmp_path, page_name, page, conf_extra="", myst=False):
+def sphinx_build(tmp_path, page_name, page, conf_extra="", myst=False, flags=("-W",)):
+    """Build a one-page project; return Sphinx's result and the output folder."""
     src = tmp_path / "src"
     src.mkdir()
     extensions = '["myst_nb", "sphinx_tojupyter"]' if myst else '["sphinx_tojupyter"]'
@@ -54,8 +58,13 @@ def build(tmp_path, page_name, page, conf_extra="", myst=False):
     else:
         nbformat.write(page, str(src / page_name))
     out = tmp_path / "out"
-    cmd = [sys.executable, "-m", "sphinx", "-b", "jupyter", "-q", "-W", str(src), str(out)]
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    cmd = [sys.executable, "-m", "sphinx", "-b", "jupyter", "-q", *flags, str(src), str(out)]
+    return subprocess.run(cmd, capture_output=True, text=True), out
+
+
+def build(tmp_path, page_name, page, conf_extra="", myst=False):
+    """Build a one-page project with -W; return its notebook's metadata."""
+    result, out = sphinx_build(tmp_path, page_name, page, conf_extra, myst)
     assert result.returncode == 0, result.stderr
     name = page_name.rsplit(".", 1)[0] + ".ipynb"
     return json.loads((out / name).read_text())["metadata"]
@@ -78,6 +87,27 @@ def test_other_kernels_keep_their_language(tmp_path):
     meta = build(tmp_path, "index.rst", "Page\n====\n\nText.\n", conf)
     assert meta["kernelspec"] == JULIA
     assert meta["language_info"] == {"name": "julia"}
+
+
+def test_a_page_without_a_title_builds_without_a_warning(tmp_path):
+    # its missing title was reported as "Invalid jupyter kernels", which failed
+    # a -W build; build() builds with -W
+    meta = build(tmp_path, "index.rst", "Just a paragraph, no heading.\n")
+    assert meta["kernelspec"]["name"] == "python3"
+    assert meta["filename"] == "index.rst"
+    assert "title" not in meta
+
+
+def test_a_language_without_a_kernelspec_warns_with_its_name(tmp_path):
+    # the builder already replaces a default language that tojupyter_kernels
+    # lacks with python3, so this is how a page's language can have no kernelspec
+    conf = 'tojupyter_kernels = {"python3": {"file_extension": ".py"}}\n'
+    result, out = sphinx_build(tmp_path, "index.rst", "Page\n====\n\nText.\n", conf, flags=())
+    assert result.returncode == 0, result.stderr
+    assert "tojupyter_kernels has no kernelspec for the language 'python3'" in result.stderr
+    meta = json.loads((out / "index.ipynb").read_text())["metadata"]
+    assert "kernelspec" not in meta
+    assert meta["title"] == "Page"
 
 
 pytest.importorskip("myst_nb")

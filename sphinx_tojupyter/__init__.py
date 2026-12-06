@@ -175,6 +175,8 @@ def _add_mime_priority_overrides(app, config):
     MyST-NB applies the entries in order and a later one wins, so a project's
     entry for a builder and mime type wins over this extension's.
     """
+    if "nb_mime_priority_overrides" not in config:
+        return  # MyST-NB isn't loaded, so nothing reads the option
     project = list(config["nb_mime_priority_overrides"] or [])
     if project == NB_RENDER_PRIORITY:
         return
@@ -214,9 +216,11 @@ def setup(app):
     app.connect("config-inited", _warn_removed_options)
 
     # MyST-NB's output priorities for the jupyter builder, added to a
-    # project's own nb_mime_priority_overrides once conf.py is read
-    if "nb_mime_priority_overrides" not in app.config:
-        app.add_config_value("nb_mime_priority_overrides", NB_RENDER_PRIORITY, "env")
+    # project's own nb_mime_priority_overrides once conf.py is read. The option
+    # is MyST-NB's, which registers it in its setup() and reads it at
+    # builder-inited, after this handler runs, so a project can list the two
+    # extensions in either order. Registering it here as well stopped the build
+    # when this extension came first (#117)
     app.connect("config-inited", _add_mime_priority_overrides)
 
     return {

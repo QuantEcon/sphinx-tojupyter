@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.1] - Unreleased
+
+### Fixed
+- **`myst_nb` can be listed after `sphinx_tojupyter`** (#117). With `sphinx_tojupyter` first in `extensions`, Sphinx stopped loading MyST-NB with `Config value 'nb_mime_priority_overrides' already present`, as sphinx-tojupyter registered MyST-NB's option when MyST-NB hadn't yet. It no longer registers it, and adds its entries for the `jupyter` builder to the project's whichever extension comes first
+
 ## [1.0.0] - 2026-12-06
 
 sphinx-tojupyter builds Jupyter notebooks and nothing else (#86). The `jupyter` builder no longer executes notebooks, builds websites or writes PDFs, and a project that still sets an option for one of those gets a warning naming it, which says what to use instead. Two builds of the same sources write the same notebooks, and the notebooks' code cells, kernel metadata, admonitions and footnotes are fixed. A project upgrading from 0.6.0, as QuantEcon's lecture series pin, also gets 0.7.0's `tojupyter_images_embed` and 0.8.0's fixes to links and anchors. `docs/migration.md` says what to change.

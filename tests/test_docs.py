@@ -73,10 +73,10 @@ def test_removed_options_are_registered():
 
 def test_registers_exactly_the_supported_options():
     # #81 S5 removed SPHINX_VERSION, which nothing read. nb_mime_priority_overrides
-    # is myst-nb's option, registered here only when myst-nb hasn't (as here)
+    # is myst-nb's option, which setup() no longer registers (#117)
     options = registered() - REMOVED - set(sphinx_tojupyter.DEPRECATED_OPTIONS)
     assert len(SUPPORTED) == 17
-    assert options == SUPPORTED | {"nb_mime_priority_overrides"}
+    assert options == SUPPORTED
 
 
 @pytest.mark.parametrize("path", PAGES, ids=page_id)

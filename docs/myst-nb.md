@@ -15,7 +15,7 @@ kernelspec:
 
 ## Setup
 
-To use MyST-NB features with sphinx-tojupyter, add both extensions to your `conf.py`:
+To use MyST-NB features with sphinx-tojupyter, add both extensions to your `conf.py`, in either order. With 1.0.0 and earlier, `myst_nb` must come first: listed after `sphinx_tojupyter`, it stops the build with `Config value 'nb_mime_priority_overrides' already present`.
 
 ```python
 extensions = [

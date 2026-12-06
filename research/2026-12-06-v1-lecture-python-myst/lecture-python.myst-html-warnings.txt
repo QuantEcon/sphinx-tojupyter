@@ -1,0 +1,154 @@
+lectures/aiyagari.md:36: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/aiyagari_egm.md:33: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ak2.md:29: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ak_aiyagari.md:24: WARNING: Lexing literal_block '!pip install jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ar1_bayes.md:25: WARNING: Lexing literal_block '!pip install numpyro jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ar1_bayes.md:33: WARNING: Lexing literal_block '!pip install arviz pymc' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ar1_turningpts.md:21: WARNING: Lexing literal_block '!pip install numpyro jax arviz' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/back_prop.md:23: WARNING: Lexing literal_block '!pip install "kaleido>=1" "plotly>=6.1"\n\n# kaleido needs chrome to build images\nimport kaleido\nkaleido.get_chrome_sync()' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/back_prop.md:35: WARNING: Lexing literal_block '!pip install jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/bayes_nonconj.md:23: WARNING: Lexing literal_block '!pip install numpyro jax arviz' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/blackwell_kihlstrom.md:1304: WARNING: undefined label: 'fig-blackwell-value-by-quality'
+lectures/bounded_rationality.md:1453: WARNING: undefined label: 'fig-br-smoothing-mse'
+lectures/career.md:37: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/cass_koopmans_1.md:1026: WARNING: undefined label: 'stable_manifold'
+lectures/cass_koopmans_1.md:1061: WARNING: undefined label: 'stable_manifold'
+lectures/cass_koopmans_1.md:1063: WARNING: undefined label: 'stable_manifold'
+lectures/cass_koopmans_1.md:1065: WARNING: undefined label: 'stable_manifold'
+lectures/cass_koopmans_1.md:1073: WARNING: undefined label: 'stable_manifold'
+lectures/cass_koopmans_1.md:69: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/endogenous_lake.md:39: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/exponential_families.md:1981: WARNING: undefined label: 'fig-ef-fisher'
+lectures/finite_markov.md:31: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/harrison_kreps.md:36: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/hoist_failure.md:32: WARNING: Lexing literal_block '!pip install quantecon tabulate' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/house_auction.md:18: WARNING: Lexing literal_block '!pip install "prettytable<3.18"' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ifp_advanced.md:33: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ifp_discrete.md:65: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ifp_egm.md:56: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ifp_egm_transient_shocks.md:41: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/ifp_opi.md:39: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/imp_sample.md:147: WARNING: undefined label: 'fig-imp-densities'
+lectures/imp_sample.md:149: WARNING: undefined label: 'fig-imp-likelihood-ratio'
+lectures/imp_sample.md:37: WARNING: Lexing literal_block '!pip install jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/inattentive_permanent_income.md:1107: WARNING: undefined label: 'fig-ipi-irf'
+lectures/inattentive_permanent_income.md:1180: WARNING: undefined label: 'fig-ipi-threshold'
+lectures/inattentive_permanent_income.md:1401: WARNING: undefined label: 'fig-ipi-frontier'
+lectures/inattentive_permanent_income.md:663: WARNING: undefined label: 'fig-ipi-hstar'
+lectures/inattentive_permanent_income.md:728: WARNING: undefined label: 'fig-ipi-transition'
+lectures/inattentive_permanent_income.md:877: WARNING: undefined label: 'fig-ipi-irf'
+lectures/information_transfer.md:1019: WARNING: undefined label: 'fig-it-dominated'
+lectures/inventory_dynamics.md:35: WARNING: Lexing literal_block '!pip install jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/jv.md:37: WARNING: Lexing literal_block '!pip install jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/kalman.md:36: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/kalman_2.md:51: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/kalman_filter_var.md:39: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/kesten_processes.md:38: WARNING: Lexing literal_block '!pip install quantecon yfinance\n!pip install jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/lagrangian_lqdp.md:18: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/lake_model.md:39: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/learning_approximation.md:36: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/likelihood_ratio_process.md:33: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/linear_models.md:40: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/long_run_risk_operator.md:3029: WARNING: undefined label: 'fig-lrr-persistence-risk-prices'
+lectures/lq_inventories.md:31: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/lq_mean_field_games.md:1007: WARNING: undefined label: 'fig-mfg-marginal-returns'
+lectures/lq_mean_field_games.md:1642: WARNING: undefined label: 'fig-mfg-marginal-returns'
+lectures/lq_mean_field_games.md:1993: WARNING: undefined label: 'fig-mfg-regions'
+lectures/lq_mean_field_games.md:362: WARNING: undefined label: 'fig-mfg-marginal-returns'
+lectures/lq_robust_bewley.md:469: WARNING: undefined label: 'fig-rbew-beliefs'
+lectures/lq_robust_smoothing.md:581: WARNING: undefined label: 'fig-rcs-oe-loci'
+lectures/lq_robust_smoothing.md:757: WARNING: undefined label: 'fig-rcs-irf'
+lectures/lq_robust_smoothing.md:847: WARNING: undefined label: 'fig-rcs-spectrum'
+lectures/lq_robust_smoothing.md:971: WARNING: undefined label: 'fig-rcs-dep'
+lectures/lqcontrol.md:34: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/lucas_prescott_investment.md:32: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/lucas_prescott_search.md:33: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/markov_asset.md:42: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/markov_perf.md:36: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/mccall_fitted_vfi.md:76: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/mccall_model.md:44: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/mccall_model_with_sep_markov.md:54: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/mccall_model_with_separation.md:39: WARNING: Lexing literal_block '!pip install quantecon jax myst-nb' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/mccall_persist_trans.md:35: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/mccall_q.md:70: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/mccall_risk.md:71: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/mix_model.md:22: WARNING: Lexing literal_block '!pip install numpyro' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/mle.md:35: WARNING: Lexing literal_block '!pip install jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/newton_method.md:38: WARNING: Lexing literal_block '!pip install jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/odu.md:31: WARNING: Lexing literal_block '!pip install interpolation' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/olg_adaptive_money.md:1314: WARNING: undefined label: 'fig-olg-escapes'
+lectures/olg_adaptive_money.md:1577: WARNING: undefined label: 'fig-olg-saving'
+lectures/olg_adaptive_money.md:36: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/olg_adaptive_money.md:501: WARNING: undefined label: 'fig-olg-saving'
+lectures/olg_adaptive_money.md:649: WARNING: undefined label: 'fig-olg-re-dynamics'
+lectures/olg_adaptive_money.md:793: WARNING: undefined label: 'fig-olg-ls-vs-re'
+lectures/ols.md:30: WARNING: Lexing literal_block '!pip install linearmodels' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/opt_transport.md:60: WARNING: Lexing literal_block '!pip install quantecon\n!pip install POT' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/os_egm.md:30: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/os_egm_jax.md:33: WARNING: Lexing literal_block '!pip install quantecon jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/os_time_iter.md:30: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/pandas_panel.md:32: WARNING: Lexing literal_block '!pip install seaborn' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/perm_income_cons.md:36: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/phillips_adaptive.md:36: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/phillips_drifts_volatilities.md:2159: WARNING: undefined label: 'fig-csdv-inflation-persistence'
+lectures/phillips_escaping_nash.md:747: WARNING: undefined label: 'fig-esc-mean-dynamics'
+lectures/phillips_learning.md:1031: WARNING: undefined label: 'fig-learn-cgain'
+lectures/phillips_learning.md:1104: WARNING: undefined label: 'fig-learn-escape-route'
+lectures/phillips_learning.md:1133: WARNING: undefined label: 'fig-learn-belief-path'
+lectures/phillips_learning.md:1203: WARNING: undefined label: 'fig-learn-discount'
+lectures/phillips_learning.md:1358: WARNING: undefined label: 'fig-learn-ls'
+lectures/phillips_learning.md:1358: WARNING: undefined label: 'fig-learn-ls-prior'
+lectures/phillips_learning.md:841: WARNING: undefined label: 'fig-learn-ls'
+lectures/phillips_learning.md:899: WARNING: undefined label: 'fig-learn-ls-prior'
+lectures/phillips_lost_conquest.md:1193: WARNING: undefined label: 'fig-lc-beliefs'
+lectures/phillips_lost_conquest.md:558: WARNING: undefined label: 'fig-lc-phelps-rate'
+lectures/phillips_lost_conquest.md:900: WARNING: undefined label: 'fig-lc-rule-coefficients'
+lectures/phillips_priors.md:1027: WARNING: undefined label: 'fig-pri-stability'
+lectures/phillips_self_confirming.md:36: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/prob_matrix.md:45: WARNING: Lexing literal_block '!pip install prettytable' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/rational_expectations.md:35: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/rational_inattention.md:643: WARNING: undefined label: 'fig-ri-waterfill'
+lectures/rational_inattention.md:809: WARNING: undefined label: 'fig-ri-frontier'
+lectures/rational_inattention.md:962: WARNING: undefined label: 'fig-ri-persistence'
+lectures/re_with_feedback.md:34: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/robust_permanent_income.md:33: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/samuelson.md:33: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/sargent_surico.md:38: WARNING: Lexing literal_block '!pip install pandas_datareader numpyro jax arviz' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/social_security_depletion.md:1010: WARNING: undefined label: 'fig-ssd-who-rushes'
+lectures/social_security_depletion.md:1043: WARNING: undefined label: 'fig-ssd-who-rushes'
+lectures/social_security_depletion.md:1059: WARNING: undefined label: 'fig-ssd-life-cycle'
+lectures/social_security_depletion.md:1108: WARNING: undefined label: 'fig-ssd-life-cycle'
+lectures/social_security_depletion.md:1282: WARNING: undefined label: 'fig-ssd-benefit-rules'
+lectures/social_security_depletion.md:285: WARNING: undefined label: 'fig-ssd-benefit-rules'
+lectures/social_security_depletion.md:373: WARNING: undefined label: 'fig-ssd-demography'
+lectures/social_security_depletion.md:966: WARNING: undefined label: 'fig-ssd-flow-ages'
+lectures/social_security_depletion.md:990: WARNING: undefined label: 'fig-ssd-cost-rate'
+lectures/specification_tests.md:561: WARNING: undefined label: 'fig-st-iia'
+lectures/specification_tests.md:617: WARNING: undefined label: 'fig-st-iia'
+lectures/stats_examples.md:28: WARNING: Lexing literal_block '!pip install prettytable' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/status.md:27: WARNING: Lexing literal_block '!python --version' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/status.md:33: WARNING: Lexing literal_block '!conda list' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/status.md:40: WARNING: Lexing literal_block '!nvidia-smi' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/survival_recursive_preferences.md:1341: WARNING: undefined label: 'fig-boundary-drifts-small-gamma'
+lectures/survival_recursive_preferences.md:1746: WARNING: undefined label: 'fig-crra-pareto-paths'
+lectures/theil_1.md:38: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/theil_2.md:79: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/two_computation.md:37: WARNING: Lexing literal_block '!pip install jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/unemployment_linear.md:134: WARNING: undefined label: 'fig-unrate-monthly'
+lectures/unemployment_linear.md:24: WARNING: Lexing literal_block '!pip install numpyro jax' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/unemployment_linear.md:280: WARNING: undefined label: 'fig-rw-escape'
+lectures/unemployment_linear.md:32: WARNING: Lexing literal_block '!pip install pandas_datareader' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/unemployment_linear.md:333: WARNING: undefined label: 'fig-phi-post'
+lectures/unemployment_linear.md:343: WARNING: undefined label: 'fig-unrate-monthly'
+lectures/unemployment_linear.md:439: WARNING: undefined label: 'fig-resid-skew'
+lectures/unemployment_shocks.md:165: WARNING: undefined label: 'fig-shock-density'
+lectures/unemployment_shocks.md:46: WARNING: Lexing literal_block '!pip install numpyro jax pandas_datareader arviz' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/unemployment_shocks.md:95: WARNING: undefined label: 'fig-annual-data'
+lectures/util_rand_resp.md:290: WARNING: undefined label: 'fig-truth-borders'
+lectures/util_rand_resp.md:328: WARNING: undefined label: 'fig-truth-lying-areas'
+lectures/util_rand_resp.md:445: WARNING: undefined label: 'fig-iso-variance'
+lectures/util_rand_resp.md:511: WARNING: undefined label: 'fig-lanke-analysis'
+lectures/util_rand_resp.md:513: WARNING: undefined label: 'fig-lanke-analysis'
+lectures/util_rand_resp.md:650: WARNING: undefined label: 'fig-optimal-design'
+lectures/var_subsets.md:39: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.
+lectures/wealth_dynamics.md:34: WARNING: Lexing literal_block '!pip install quantecon' as "python" resulted in an error at token: '!'. Retrying in relaxed mode.

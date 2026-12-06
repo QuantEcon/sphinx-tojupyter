@@ -112,7 +112,9 @@ these ways. The changelog has the details.
   and `tojupyter_lang_synonyms`.
 - **Reproducible notebooks** (1.0). Notebooks carry no build time, and a cell's
   id comes from its source, so two builds of the same sources write the same
-  bytes and a notebook repository shows only real changes.
+  bytes and a notebook repository shows only real changes. A numbered amsmath
+  environment gets no anchor, since myst-parser gives it a new random id on
+  every build.
 - **Kernel metadata** (1.0). A page's own kernelspec, from its front matter or
   `.ipynb` metadata, wins over `tojupyter_kernels`. A Python kernel's
   `language` is `python`, also where the kernelspec says `python3`, and
@@ -120,7 +122,9 @@ these ways. The changelog has the details.
 - **Admonitions and footnotes** (1.0). Each admonition is a blockquote led by
   its bold kind or title. Under `tojupyter_target_html`, footnotes are markdown,
   so the links and math in them render.
-- **Raw LaTeX** (1.0), such as a `\newpage`, is left out.
+- **Raw LaTeX** (1.0), such as a `\newpage`, is left out. A MyST hard line
+  break, a line that ends in two spaces or a backslash, is `<br />`, not `\\`
+  and a new paragraph.
 
 ## For code that imports sphinx-tojupyter
 

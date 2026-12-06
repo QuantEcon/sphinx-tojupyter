@@ -37,28 +37,25 @@ for information on each release.
 
 ## Alternative
 
-Another way to get the **latest** version it is to install directly
-by getting a copy of the [repository](https://github.com/QuantEcon/sphinx-tojupyter):
+Another way to get the **latest** version is to install it from a copy of the
+[repository](https://github.com/QuantEcon/sphinx-tojupyter):
 
 ```{code-block} bash
 git clone https://github.com/QuantEcon/sphinx-tojupyter
+cd sphinx-tojupyter
+pip install .
 ```
 
-and then use
-
-```{code-block} bash
-python setup.py install
-```
+sphinx-tojupyter needs Python 3.11 or later and Sphinx 7 or later.
 
 ## Developers
 
-For developers it can be useful to install using the develop option:
+For developers it can be useful to install in editable mode, with the test
+tools:
 
 ```{code-block} bash
-python setup.py develop
+pip install -e ".[dev]"
 ```
 
-this will install the package into the site-wide package directory which is linked to
-the code in your local copy of the repository. It is **not** recommended to install this
-way for common use.
-
+The code in your copy of the repository is then the code that runs. The
+tests run with `nox`: see `TESTING.md` in the repository.

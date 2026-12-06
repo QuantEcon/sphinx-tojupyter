@@ -12,18 +12,15 @@ kernelspec:
 (config_extension)=
 # Extension Configuration and Options
 
-The options are split into the different parts of the compilation pipeline
-that are available in this extension:
+The options decide what goes into the notebooks:
 
 ```{toctree}
 :maxdepth: 1
 
 config-extension-notebooks
-config-extension-coverage
-config-extension-exercise
 ```
 
-This extension also offers additional directives that can be used while writing your documents
+This extension also offers directives that can be used while writing your documents:
 
 ```{toctree}
 :maxdepth: 1
@@ -31,10 +28,9 @@ This extension also offers additional directives that can be used while writing 
 directives
 ```
 
-It can also be useful to have multiple configurations when working on a large project, such as generating notebooks for
-working on locally while compiling the project for HTML in a deployment setting.
+It can be useful to have more than one configuration, such as notebooks that
+link to each other for working locally, and notebooks that link to the website
+for download from it. See [Managing Large Projects](config_project).
 
-Further details on how to manage large projects can be found [here](config_project).
-
-An example *conf.py* is available [here](config_example)
-
+A worked configuration for a lecture series' download notebooks is
+[here](config_example).

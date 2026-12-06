@@ -3,28 +3,33 @@
 A [Sphinx](http://www.sphinx-doc.org/en/stable/) Extension for
 Generating [Jupyter Notebooks](https://jupyter.org/)
 
+The `jupyter` builder writes a notebook for each document of a Sphinx
+project, from RST or MyST sources. It doesn't execute the notebooks, build
+websites or write PDFs: use MyST-NB, nbconvert or Jupyter Book for those.
+Upgrading from 0.x? See the [migration guide](docs/migration.md).
+
 ## Installation
 
-To install you can clone the repository and install using:
-
 ```bash
-python setup.py install
+pip install sphinx-tojupyter
 ```
+
+sphinx-tojupyter needs Python 3.11 or later and Sphinx 7 or later.
 
 ## Usage
 
-Update project `conf.py` file to include the jupyter extension and the
-desired **configuration** settings (see [configuration](#configuration)
-section below):
+Update project `conf.py` file to include the extension and the desired
+configuration settings (see the
+[options](docs/config-extension-notebooks.md)):
 
-``` {.python}
+```python
 extensions = ["sphinx_tojupyter"]
 ```
 
 then run
 
 ```bash
-make jupyter
+sphinx-build -b jupyter <source> _build/jupyter
 ```
 
 ## Features

@@ -12,99 +12,40 @@ kernelspec:
 (config_extension_notebooks)=
 # Constructing Jupyter Notebooks
 
+These options, set in `conf.py` or in a Jupyter Book `_config.yml` under
+`sphinx: config:`, decide what goes into the notebooks the `jupyter` builder
+writes. {doc}`migration` lists the options that are removed in 1.0.
+
 ```{contents} Options
 ---
 depth: 1
-local: 
+local:
 ---
 ```
 
-## jupyter_conversion_mode
+## tojupyter_conversion_mode
 
-Specifies which writer to use when constructing notebooks.
+Which writer builds the notebooks.
 
-
-
-
-
-
-
-
-
-
-
-
-
-|Option|Description|
-|:------------------------------------------------:|:------------------------------------------------:|
-|"all" (|**|default|**|)|compile complete notebooks which include |`|markdown cells|`| and |`|code blocks|`|
-|"code"|compile notebooks that only contain the |`|code blocks|`|.|
+|Value|Notebooks|
+|:----|:----|
+|`"all"` (**default**)|markdown cells for the text and code cells for the code|
+|`"code"`|the code cells only|
 
 `conf.py` usage:
 
 ```python
-jupyter_conversion_mode = "all"
+tojupyter_conversion_mode = "all"
 ```
 
-## jupyter_static_file_path
+## tojupyter_kernels
 
-Specify path to _static folder.
-
-`conf.py` usage:
-
-```python
-jupyter_static_file_path = ["source/_static"]
-```
-
-## jupyter_header_block
-
-Add a header block to every generated notebook by specifying an RST file
+The kernel each notebook names in its metadata, by the language of its page.
 
 `conf.py` usage:
 
 ```python
-jupyter_header_block = ["source/welcome.rst"]
-```
-
-## jupyter_default_lang
-
-Specify default language for collection of RST files
-
-`conf.py` usage:
-
-```python
-jupyter_default_lang = "python3"
-```
-
-## jupyter_lang_synonyms
-
-Specify any language synonyms.
-
-This will be used when parsing code blocks. For example, python and ipython
-have slightly different highlighting directives but contain code that can both be executed on
-the same kernel
-
-This option, and `jupyter_default_lang`, decide which blocks are code cells
-in RST pages and in MyST pages that are not notebooks. In a notebook that
-MyST-NB reads, the code cells are its `{code-cell}` blocks, whatever their
-language: see [MyST-NB Integration](myst-nb.md).
-
-`conf.py` usage:
-
-```python
-jupyter_lang_synonyms = ["pycon", "ipython"]
-```
-
-## jupyter_kernels
-
-Specify kernel information for the jupyter notebook metadata.
-
-This is used by jupyter to connect the correct language kernel and is **required** in `conf.py`.
-
-`conf.py` usage:
-
-```python
-jupyter_kernels = {
+tojupyter_kernels = {
     "python3": {
         "kernelspec": {
             "display_name": "Python",
@@ -116,200 +57,106 @@ jupyter_kernels = {
 }
 ```
 
+This is the default, so a Python project need not set it.
+
 The notebook's `kernelspec` is the page's own, where it has one: a MyST
 notebook's front matter or a `.ipynb` file's metadata. Otherwise it is this
 option's entry for the page's language. Its `language` is the kernel's
 language, `python` for a Python kernel even where the kernelspec says
 `python3`, and the notebook's `language_info.name` is set from it.
 
-```{todo}
-## Todo
+## tojupyter_default_lang
 
-See Issue [196](https://github.com/QuantEcon/sphinx-tojupyter/issues/196%29)
+The language of the pages, a key of `tojupyter_kernels`. The default is
+`"python3"`.
 
+`conf.py` usage:
+
+```python
+tojupyter_default_lang = "python3"
 ```
 
-## jupyter_write_metadata
+## tojupyter_lang_synonyms
 
-write time and date information at the top of each notebook as notebook metadata
+Other languages whose blocks are code for the default language's kernel. For
+example, `python` and `ipython` are highlighted differently, but run on the
+same kernel. The default is `[]`.
+
+This option, and `tojupyter_default_lang`, decide which blocks are code cells
+in RST pages and in MyST pages that are not notebooks: a block is a code cell
+when its language is one of these, and markdown code otherwise. In a notebook
+that MyST-NB reads, the code cells are its `{code-cell}` blocks, whatever
+their language: see [MyST-NB Integration](myst-nb.md).
+
+`conf.py` usage:
+
+```python
+tojupyter_lang_synonyms = ["pycon", "ipython"]
+```
+
+## tojupyter_target_html
+
+Make links to other documents point to the website's pages instead of to
+notebooks. The default is `False`.
+
+- With `tojupyter_urlpath` set, a link from any page reaches
+  `<tojupyter_urlpath><page path>.html#id`.
+- Without it, links are relative `.html` links.
+- With the option off, links are relative `.ipynb` links to the other
+  notebooks.
+
+A link to a target on the same page is `#id` either way. With the option on, a
+footnote's label also links back to where it is cited.
+
+`conf.py` usage:
+
+```python
+tojupyter_target_html = True
+tojupyter_urlpath = "https://python-programming.quantecon.org/"
+```
+
+## tojupyter_urlpath
+
+The address of the website that `tojupyter_target_html` links to, such as
+`"https://python-programming.quantecon.org/"`. A trailing slash is added if it
+is missing. The default is `None`.
+
+## tojupyter_static_file_path
+
+Folders, relative to the folder of `conf.py`, whose files are copied to
+`_static/` in the output. The default is `[]`.
+
+`conf.py` usage:
+
+```python
+tojupyter_static_file_path = ["source/_static", "_static"]
+```
+
+## tojupyter_image_urlpath
+
+The address images are fetched from. An image whose path is in one of the
+`tojupyter_static_file_path` folders gets that folder replaced by this
+address. The default is `None`, for relative paths.
+
+`conf.py` usage:
+
+```python
+tojupyter_image_urlpath = "https://python-programming.quantecon.org/_static/"
+```
+
+## tojupyter_images_markdown
+
+Write images as markdown, `![path](path)`, rather than as HTML `<img>` tags.
+The default is `True`.
 
 ```{note}
-This option is slated to be deprecated
-```
-
-## jupyter_options
-
-An dict-type object that is used by dask to control execution
-
-```{todo}
-## Todo
-
-This option needs to be reviewed
-
-```
-
-## jupyter_drop_solutions
-
-Drop `code-blocks` that include `:class: solution`
-
-
-
-
-
-
-
-|Values|
-|:--------------------------------------------------------------------------------------------------:|
-|False (|**|default|**|)|
-|True|
-
-```{todo}
-## Todo
-
-This option needs to be reviewed
-
-```
-
-## jupyter_drop_tests
-
-Drop `code-blocks` that include ``:class: test`
-
-
-
-
-
-
-
-|Values|
-|:--------------------------------------------------------------------------------------------------:|
-|False (|**|default|**|)|
-|True|
-
-```{todo}
-## Todo
-
-This option needs to be reviewed
-
-```
-
-## jupyter_ignore_no_execute:
-
-
-
-
-
-
-
-|Values|
-|:--------------------------------------------------------------------------------------------------:|
-|False (|**|default|**|)|
-|True|
-
-When constructing notebooks this option can be enabled to ignore :class: no-execute
-for code-blocks. This is useful for html writer for pages that are meant to fail
-but shouldn't be included in coverage tests.
-
-`conf.py` usage:
-
-```python
-jupyter_ignore_no_execute = True
-```
-
-## jupyter_ignore_skip_test
-
-When constructing notebooks this option can be enabled to ignore :class: skip-test
-for code-blocks.
-
-
-
-
-
-
-
-|Values|
-|:--------------------------------------------------------------------------------------------------:|
-|False (|**|default|**|)|
-|True|
-
-`conf.py` usage:
-
-```python
-jupyter_ignore_skip_test = True
-```
-
-## jupyter_allow_html_only
-
-Enable this option to allow `.. only:: html` pass through to the notebooks.
-
-
-
-
-
-
-
-|Values|
-|:--------------------------------------------------------------------------------------------------:|
-|False (|**|default|**|)|
-|True|
-
-`conf.py` usage:
-
-```python
-jupyter_allow_html_only = True
-```
-
-## jupyter_target_html
-
-Enable this option to generate notebooks that favour the inclusion of `html`
-in notebooks to support more advanced features.
-
-
-
-
-
-
-
-|Values|
-|:--------------------------------------------------------------------------------------------------:|
-|False (|**|default|**|)|
-|True|
-
-Supported Features:
-
-1. html based table support
-1. image inclusion as `html` figures
-1. a link from each footnote back to where it is cited
-
-`conf.py` usage:
-
-```python
-jupyter_target_html = True
-```
-
-## jupyter_images_markdown
-
-Force the inclusion of images as native markdown
-
-
-
-
-
-
-
-|Values|
-|:--------------------------------------------------------------------------------------------------:|
-|False (|**|default|**|)|
-|True|
-
-```{note}
-when this option is enabled the :scale: option is not supported
-in RST.
+In markdown, an image's `:scale:`, `:height:` and `:width:` are not kept.
 ```
 
 `conf.py` usage:
 
 ```python
-jupyter_images_markdown = True
+tojupyter_images_markdown = False
 ```
 
 ## tojupyter_images_embed
@@ -404,20 +251,49 @@ Its old, misspelled name `tojuyter_drop_html_raw` still works: it sets
 `tojupyter_drop_raw_html`, unless that is set too, and warns once. The
 warning's type is `tojupyter.deprecated_option`.
 
-## jupyter_dependencies
+## tojupyter_drop_solutions
 
-Specify file or directory level dependencies
+Leave out code blocks with `:class: solution`. The default is `True`.
 
 `conf.py` usage:
 
 ```python
-jupyter_dependencies = {
-    <dir> : ['file1', 'file2'],
-    {<dir>}/<file.rst> : ['file1']
+tojupyter_drop_solutions = False
+```
+
+## tojupyter_drop_tests
+
+Leave out code blocks with `:class: test`. The default is `True`.
+
+`conf.py` usage:
+
+```python
+tojupyter_drop_tests = False
+```
+
+## tojupyter_dependencies
+
+Files to copy next to the notebooks, for a folder or for one document.
+
+`conf.py` usage:
+
+```python
+tojupyter_dependencies = {
+    "<dir>": ["file1", "file2"],
+    "<dir>/<file.rst>": ["file1"],
 }
 ```
 
-this allows you to specify a companion data file for
-a given `RST` document and it will get copied through sphinx
-to the `_build` folder.
+A data file that a document reads, for example, is copied to the document's
+folder in the output.
 
+## tojupyter_glue_urlpath
+
+Where glued figures are fetched from, instead of being carried in the notebook
+as data URIs. Its other name is `tojupyter_glue_images_urlpath`. See
+[MyST-NB Integration](myst-nb.md).
+
+## tojupyter_latex_macros
+
+LaTeX macros to define in each notebook, for MathJax. See
+[LaTeX Macros Support](latex-macros.md).

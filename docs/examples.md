@@ -20,7 +20,7 @@ which generates a [sample notebook](https://github.com/QuantEcon/sphinx-tojupyte
 ```{contents} Examples
 ```
 
-The test suite, located [here](https://github.com/QuantEcon/sphinx-tojupyter/tree/master/tests)
+The test suite, located [here](https://github.com/QuantEcon/sphinx-tojupyter/tree/main/tests)
 provides examples of conversions between RST and the Jupyter notebook which form the test cases
 for this extension. It can be a useful resource to check how elements are converted if they are not
 contained in this gallery.
@@ -121,7 +121,7 @@ will look as follows in the jupyter notebook
 ```
 
 ```{warning}
-if `jupyter_images_markdown = True` then the `:scale:`, `:height:`
+if `tojupyter_images_markdown = True` then the `:scale:`, `:height:`
 and `:width:` attributes will be ignored.
 ```
 
@@ -401,7 +401,7 @@ Notebook without solutions
 The idea is with the use of classes, we can  decide whether to show or not the solutions
 of a particular lecture, creating two different types of jupyter notebooks. For now it only
 works with *code blocks*, you have to include **:class: solution**, and set in  the conf.py file
-*jupyter_drop_solutions=True*.
+*tojupyter_drop_solutions=True*.
 
 
 Here is a small example
@@ -439,15 +439,9 @@ will look as follows in the jupyter notebook
 
 ```
 
-```{todo}
-## Todo
+Notebooks with and without solutions are two builds, one with
+`-D tojupyter_drop_solutions=0`: see [Managing Large Projects](config_project).
 
-Currently generating the two sets of notebooks requires two separate
-runs of sphinx which is incovenient. It would be better to develop a set
-of notebooks without solutions (as Default) and a set of notebooks with
-solutions in a subdir.
-
-```
 
 ## tables
 
@@ -536,7 +530,7 @@ The following code in the .rst file
 Notebook without Tests
 ======================
 
-This is an almost exact analogue to the solutions class. The idea is that we can include test blocks using **:class: test** that we can toggle on or off with *jupyter_drop_tests = True*. A primary use case is for regression testing for the 0.6 => 1.0 port, which we will not want to show to the end user.
+This is an almost exact analogue to the solutions class. The idea is that we can include test blocks using **:class: test** that we can toggle on or off with *tojupyter_drop_tests = True*. A primary use case is for regression testing for the 0.6 => 1.0 port, which we will not want to show to the end user.
 
 Here is a small example:
 
@@ -565,7 +559,6 @@ will look as follows in the jupyter notebook
 
 ```{note}
 inclusion of tests in the generated notebook can be controlled in the `conf.py`
-file using `jupyter_drop_tests = False`. This is useful when using the
-`coverage` build pathway.
+file using `tojupyter_drop_tests = False`.
 ```
 

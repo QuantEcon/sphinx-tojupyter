@@ -1,15 +1,3 @@
-##### _static/lecture_specific/inequality/data.ipynb
-IDS not by the rule at cells [0, 1, 2]
-##### _static/lecture_specific/lake_model/figures.ipynb
-IDS not by the rule at cells [0, 1, 2, 3, 4]
-##### _static/lecture_specific/markov_chains_I/figures.ipynb
-IDS not by the rule at cells [0, 1, 2, 3, 4, 5, 6, 7]
-##### _static/lecture_specific/markov_chains_II/figures.ipynb
-IDS not by the rule at cells [0, 1, 2, 3, 4, 5, 6, 7, 8]
-##### _static/lecture_specific/networks/figures.ipynb
-IDS not by the rule at cells [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-##### _static/lecture_specific/short_path/figures.ipynb
-IDS not by the rule at cells [0, 1, 2, 3, 4, 5]
 ##### about.ipynb
 META date: 1796547607.6934388 -> null
 META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python", "language": "python", "name": "python3"}
@@ -708,4 +696,4 @@ META language_info: null -> {"name": "python"}
 META date: 1796547610.8020124 -> null
 META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python 3", "language": "python", "name": "python3"}
 META language_info: null -> {"name": "python"}
-notebooks: 63 in both, 63 differ
+notebooks: 63 in both, 6 identical, 57 differ

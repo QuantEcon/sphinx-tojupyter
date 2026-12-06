@@ -117,4 +117,4 @@ CHUNK replace old[33:34] new[33:34]
 META date: 1796547599.3222425 -> null
 META kernelspec: {"display_name": "Python", "language": "python3", "name": "python3"} -> {"display_name": "Python", "language": "python", "name": "python3"}
 META language_info: null -> {"name": "python"}
-notebooks: 11 in both, 11 differ
+notebooks: 11 in both, 0 identical, 11 differ

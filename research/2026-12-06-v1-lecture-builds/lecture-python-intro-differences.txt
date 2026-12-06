@@ -1,6 +1,7 @@
 63 notebooks in both
     1  admonition: blank line between its anchor and the blockquote + admonition: later paragraphs inside the blockquote   e.g. lln_clt_intro.ipynb cell 36
-    6  admonition: bold label   e.g. inequality.ipynb cell 33
+    5  admonition: bold label >**See also**   e.g. inequality.ipynb cell 33
+    1  admonition: bold label >**Tip**   e.g. inflation_history.ipynb cell 6
    36  admonition: later paragraphs inside the blockquote   e.g. bayes_intro.ipynb cell 39
    57  cell ids: sha256 of the source   e.g. about.ipynb
     2  code cell -> markdown fenced code (python)   e.g. markov_chains_I.ipynb cell 79

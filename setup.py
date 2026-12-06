@@ -2,7 +2,7 @@
 
 from setuptools import setup, find_packages
 
-VERSION = 'v0.8.0'
+VERSION = 'v1.0.0'
 
 LONG_DESCRIPTION = """
 This package contains a [Sphinx](http://www.sphinx-doc.org/en/master/) extension 
@@ -24,9 +24,10 @@ setup(
     author_email='contact@quantecon.org',
     description='Sphinx "Jupyter" extension to build Jupyter notebooks.',
     long_description=LONG_DESCRIPTION,
+    long_description_content_type='text/markdown',
     zip_safe=False,
     classifiers=[
-        'Development Status :: 4 - Beta',
+        'Development Status :: 5 - Production/Stable',
         'Environment :: Console',
         'Environment :: Web Environment',
         'Framework :: Sphinx',

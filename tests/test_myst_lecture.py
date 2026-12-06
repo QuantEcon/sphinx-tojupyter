@@ -72,44 +72,11 @@ def problems(built, config):
 
 
 # The links broken today: {defect: (issue, {config: {notebook: [link text, ...]}})}
-DEFECTS = {
-    "theorem anchor": ("#79", {
-        "website": {"sub/ergodicity.ipynb": ["ergodicity to same-page theorem", "Theorem 3.1"]},
-        "relative": {"intro.ipynb": ["intro to sub theorem"],
-                     "sub/ergodicity.ipynb": ["ergodicity to same-page theorem", "Theorem 3.1",
-                                              "ergodicity to root theorem"]},
-        "sphinx_proof": {"test_numbered_directives.ipynb": [
-            "Theorem 2", "Definition 2", "Lemma 2", "Theorem 3"]},
-    }),
-    "corollary anchor": ("#79", {
-        config: {"sub/ergodicity.ipynb": ["ergodicity to same-page corollary", "Corollary 3.1"]}
-        for config in ("website", "relative")
-    }),
-    "algorithm anchor": ("#79", {
-        "website": {"intro.ipynb": ["intro to same-page algorithm"]},
-        "relative": {"intro.ipynb": ["intro to same-page algorithm"],
-                     "sub/ergodicity.ipynb": ["jump chain algorithm"]},
-    }),
-    "exercise anchor": ("#79", {
-        "website": {"sub/ergodicity.ipynb": ["ergodicity to exercise"]},
-        "relative": {"intro.ipynb": ["intro to sub exercise"],
-                     "sub/ergodicity.ipynb": ["ergodicity to exercise"]},
-    }),
-    "solution anchor": ("#79", {
-        "website": {"sub/ergodicity.ipynb": ["Solution"]},
-        "relative": {"intro.ipynb": ["intro to sub solution"],
-                     "sub/ergodicity.ipynb": ["Solution"]},
-    }),
-    "named admonition anchor (#32)": ("#79", {
-        config: {"intro.ipynb": ["intro to named admonition"]} for config in ("website", "relative")
-    }),
-    "anchor of an equation inside a list": ("#79", {
-        config: {"intro.ipynb": ["(1.2)"]} for config in ("website", "relative")
-    }),
-}
-# {numref} and an untitled {ref} to an exercise are written as plain text today:
-# links that should exist, by notebook and text
-PLAIN_TEXT_LINKS = {"sub/ergodicity.ipynb": ["ergodicity numref to exercise 3.1", "Exercise 3.2"]}
+# None is known today: #78 and #79 fixed those the fixture was built to find.
+# A defect found later is listed here under the issue that fixes it.
+DEFECTS = {}
+# {numref} and an untitled {ref} to an exercise, which were plain text before #79
+NUMBER_REFERENCE_LINKS = {"sub/ergodicity.ipynb": ["ergodicity numref to exercise 3.1", "Exercise 3.2"]}
 CONFIGS = ["website", "relative", "sphinx_proof"]
 
 
@@ -153,12 +120,11 @@ def test_defect(name, config, built):
     assert broken == [], "\n".join(map(str, broken))
 
 
-@pytest.mark.xfail(strict=True, reason="#79: {numref} and an untitled {ref} to an exercise are plain text")
 @pytest.mark.parametrize("config", ["website", "relative"])
 def test_numref_and_untitled_ref_to_exercise_are_links(config, built):
     nbs = anchor_check.read_notebooks(built(config))
     present = {(name, text) for name, nb in nbs.items() for text, _ in anchor_check.links(nb)}
-    expected = {(name, text) for name, texts in PLAIN_TEXT_LINKS.items() for text in texts}
+    expected = {(name, text) for name, texts in NUMBER_REFERENCE_LINKS.items() for text in texts}
     assert expected - present == set()
 
 
@@ -187,7 +153,6 @@ def test_solution_title_links_within_its_notebook(built):
     assert targets["Exercise 3.2"] == "#ergodicity-ex-2"
 
 
-@pytest.mark.xfail(strict=True, reason="#79: a solution title reads 'Solution to[ Exercise 3.1]'")
 def test_solution_title_reads_solution_to_exercise(built):
     nb = anchor_check.read_notebooks(built("default-exercise-style"))["sub/ergodicity.ipynb"]
     titles = [line for line in anchor_check.markdown(nb).splitlines()
@@ -195,6 +160,43 @@ def test_solution_title_reads_solution_to_exercise(built):
     assert len(titles) == 2, titles
     for number, title in zip(["3.1", "3.2"], titles):
         assert title.startswith("## Solution to [Exercise {}](".format(number)), title
+
+
+EXERCISE_OUTSIDE_THE_TOCTREE = """\
+---
+orphan: true
+---
+# Extra
+
+## Exercises
+
+```{exercise}
+:label: ex-b
+Show that 2 + 2 = 4.
+```
+
+```{solution} ex-b
+Count.
+```
+"""
+
+
+def test_exercise_with_no_number_is_titled_exercise(tmp_path):
+    # An exercise on a page outside the toctree has no number. Its title is
+    # "Exercise", without a warning; the build used to stop with UnboundLocalError.
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "conf.py").write_text('extensions = ["myst_parser", "sphinx_exercise", "sphinx_tojupyter"]\n')
+    (src / "index.md").write_text("# Index\n")
+    (src / "extra.md").write_text(EXERCISE_OUTSIDE_THE_TOCTREE)
+    cmd = [sys.executable, "-m", "sphinx", "-q", "-W", "-b", "jupyter", str(src), str(tmp_path / "out")]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    nb = anchor_check.read_notebooks(tmp_path / "out")["extra.ipynb"]
+    lines = [line.rstrip() for line in anchor_check.markdown(nb).splitlines()]
+    assert "## Exercise" in lines
+    assert "## Solution to [Exercise](#ex-b)" in lines
+    assert "ex-b" in anchor_check.anchors(nb)
 
 
 @pytest.mark.parametrize("config", ["website", "relative"])

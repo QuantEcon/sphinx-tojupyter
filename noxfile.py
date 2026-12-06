@@ -35,6 +35,7 @@ EXTENSIONS = [
     "myst-nb>=1.0",
     "sphinx-exercise>=1.0",
     "sphinx-proof>=0.3",
+    "sphinxcontrib-bibtex>=2.6",
 ]
 
 # Everything the fixtures need besides Sphinx: tests/glue runs matplotlib code

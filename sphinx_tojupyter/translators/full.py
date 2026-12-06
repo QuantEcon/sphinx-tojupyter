@@ -43,6 +43,19 @@ def is_hard_break(node: nodes.raw) -> bool:
             and isinstance(following, nodes.raw) and following.get("format") == "latex")
 
 
+def is_random_equation_target(target: nodes.target) -> bool:
+    """Whether `target` is for an id myst-parser makes up for a numbered amsmath environment.
+
+    myst-parser labels each one with a new uuid4 on every build, so that it
+    gets a number. Nothing can link to such an id, and an anchor for it would
+    make two builds of the same sources differ. The target stands just before
+    its equation, which holds the id.
+    """
+    block = target.next_node(descend=False, siblings=True)
+    return (isinstance(block, nodes.math_block) and "amsmath" in block["classes"]
+            and target.get("refid") in block["ids"])
+
+
 class JupyterTranslator(JupyterCodeTranslator, object):
     """ Jupyter Translator for Text and Code
     """
@@ -967,6 +980,8 @@ class JupyterTranslator(JupyterCodeTranslator, object):
     def visit_target(self, node):
         if "refid" in node.attributes:
             refid = node.attributes["refid"]
+            if is_random_equation_target(node):
+                return
             self.write_anchors([refid])
 
     # list items

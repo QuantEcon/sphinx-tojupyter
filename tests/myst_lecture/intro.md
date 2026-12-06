@@ -51,6 +51,13 @@ and it has two properties worth recording.
 
 2. Its solution stays in the set of distributions.
 
+Written out for each state $x$, the forward equation is a numbered amsmath
+environment, which myst-parser gives a new random label on every build:
+
+\begin{equation}
+\frac{d}{dt} \psi_t(x) = \sum_y \psi_t(y) Q(y, x)
+\end{equation}
+
 ```{prf:theorem} Existence
 :label: intro-thm
 

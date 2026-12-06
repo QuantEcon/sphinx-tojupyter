@@ -48,6 +48,11 @@ notebooks:
 - a notebook that fails `nbformat.validate`, or a `{code-cell}` block that is
   not a code cell.
 
+It reads a notebook as Jupyter does: a link inside math is not a link, and a
+heading's id leaves out the backticks of its inline code. A `{code-cell}` block
+with `:load:` holds the file it names, and an empty block is not checked.
+`test_anchor_check.py` tests these cases.
+
 A test fails on any problem not listed in `DEFECTS`, the links known to be
 broken; none is known today. Each entry there is a strict `xfail` test naming
 the issue that fixes it, so the fix fails that test until the entry is deleted.

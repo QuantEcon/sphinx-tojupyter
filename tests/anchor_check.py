@@ -19,6 +19,9 @@ problem it finds, as `Problem` records. It checks that:
 - with `sources`, the folder of the MyST sources, the code of every
   ``{code-cell}`` block is the source of a code cell in its page's notebook.
 
+A link inside math (``$...$`` or ``$$...$$``) is not a link, as Jupyter
+renders math first, so it is not checked.
+
 Links to other sites are not checked. tests/test_myst_lecture.py runs the
 check on tests/myst_lecture and tests/sphinx_proof; scripts that check a real
 lecture series against its website can import it too.
@@ -52,6 +55,10 @@ ANCHOR = re.compile(r"""<a\s+(?:id|name)\s*=\s*['"]([^'"]+)['"]""")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$", re.MULTILINE)
 HTML_ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""")
 CODE_CELL = re.compile(r"^(`{3,}|~{3,})\s*\{code-cell\}")
+# math as Jupyter finds it: $...$ or $$...$$, where \$ is a dollar sign, not
+# a delimiter, and a blank line ends the search for the closing delimiter
+MATH = re.compile(r"(?<!\\)(\$\$?)(?:\\.|(?!\n[ \t]*\n)[^\\$])+?\1", re.S)
+OPTION = re.compile(r"^:?(\w[\w-]*):\s*(.*)$")
 
 
 def read_notebooks(folder):
@@ -67,13 +74,24 @@ def markdown(nb):
 
 
 def links(nb):
-    """The (text, target) of every markdown link in a notebook, in order."""
-    return LINK.findall(markdown(nb))
+    """The (text, target) of every markdown link in a notebook, in order.
+
+    A link that starts inside math is left out; a link's text or target may
+    hold math.
+    """
+    text = markdown(nb)
+    spans = [match.span() for match in MATH.finditer(text)]
+    return [match.groups() for match in LINK.finditer(text)
+            if not any(start < match.start() < end for start, end in spans)]
 
 
 def heading_id(text):
-    """The anchor Jupyter gives a heading or a {contents} entry: spaces become hyphens."""
-    return re.sub(r"\s+", "-", text.strip())
+    """The anchor Jupyter gives a heading or a {contents} entry.
+
+    Spaces become hyphens, and the backticks of inline code go, as Jupyter
+    takes the id from the heading's rendered text.
+    """
+    return re.sub(r"\s+", "-", text.replace("`", "").strip())
 
 
 def anchors(nb):
@@ -93,8 +111,13 @@ def html_pages(folder):
             for path in folder.rglob("*.html")}
 
 
-def code_cell_blocks(text):
-    """The code of each ``{code-cell}`` block in a MyST source, without its options."""
+def code_cell_blocks(text, folder=None):
+    """The code of each ``{code-cell}`` block in a MyST source, without its options.
+
+    A block with a ``load`` option holds the file it names, read from `folder`,
+    the source's folder; without `folder` it is left out. A block with no code
+    is left out, as there is nothing in it to lose.
+    """
     blocks, lines, i = [], text.splitlines(), 0
     while i < len(lines):
         opening = CODE_CELL.match(lines[i])
@@ -108,12 +131,18 @@ def code_cell_blocks(text):
             i += 1
         i += 1
         # options: a `---` YAML block or `:key: value` lines at the top
+        options = []
         if body and body[0].strip() == "---":
             end = next((k for k in range(1, len(body)) if body[k].strip() == "---"), 0)
-            body = body[end + 1:]
+            options, body = body[1:end], body[end + 1:]
         while body and re.match(r"^:\w[\w-]*:", body[0]):
-            body = body[1:]
-        blocks.append("\n".join(body).strip())
+            options.append(body.pop(0))
+        load = [m.group(2).strip() for m in map(OPTION.match, options) if m and m.group(1) == "load"]
+        if load and folder is None:
+            continue
+        code = (Path(folder) / load[0]).read_text(encoding="utf-8") if load else "\n".join(body)
+        if code.strip():
+            blocks.append(code.strip())
     return blocks
 
 
@@ -191,7 +220,7 @@ def check(notebooks, urlpath=None, html=None, sources=None):
             if not source.exists():
                 continue
             code = {cell.source.strip() for cell in nb.cells if cell.cell_type == "code"}
-            for block in code_cell_blocks(source.read_text(encoding="utf-8")):
+            for block in code_cell_blocks(source.read_text(encoding="utf-8"), source.parent):
                 if block not in code:
                     problems.append(Problem(name, "", block.splitlines()[0] if block else "",
                                             "a {code-cell} block is not a code cell"))

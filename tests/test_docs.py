@@ -5,7 +5,8 @@ Every ``tojupyter_*`` name in ``docs/`` and ``README.md`` is an option that
 setting it warns, is named on the migration page only, and that page's table
 of removed options lists each one. No page names an option by the
 ``jupyter_*`` spelling of sphinxcontrib-jupyter, which sphinx-tojupyter never
-read.
+read. Beside the removed and deprecated options, ``setup()`` registers exactly
+the options #81 lists.
 """
 import re
 from pathlib import Path
@@ -21,6 +22,15 @@ PAGES = sorted(path for path in (ROOT / "docs").rglob("*.md")
 OPTION = re.compile(r"\btojupyter_[a-z0-9_]*[a-z0-9]")
 OLD_SPELLING = re.compile(r"(?<![a-z0-9_])jupyter_([a-z0-9_]*[a-z0-9])")
 REMOVED = set(sphinx_tojupyter.REMOVED_OPTIONS)
+# the options a project can set, as #81's done-when lists them
+SUPPORTED = {
+    "tojupyter_kernels", "tojupyter_conversion_mode", "tojupyter_static_file_path",
+    "tojupyter_default_lang", "tojupyter_lang_synonyms", "tojupyter_drop_solutions",
+    "tojupyter_drop_tests", "tojupyter_dependencies", "tojupyter_target_html",
+    "tojupyter_images_markdown", "tojupyter_urlpath", "tojupyter_image_urlpath",
+    "tojupyter_glue_urlpath", "tojupyter_glue_images_urlpath", "tojupyter_images_embed",
+    "tojupyter_latex_macros", "tojupyter_drop_raw_html",
+}
 
 
 class RecordingApp:
@@ -59,6 +69,14 @@ def test_removed_options_are_registered():
     options = registered()
     assert REMOVED <= options
     assert set(sphinx_tojupyter.DEPRECATED_OPTIONS) <= options
+
+
+def test_registers_exactly_the_supported_options():
+    # #81 S5 removed SPHINX_VERSION, which nothing read. nb_mime_priority_overrides
+    # is myst-nb's option, registered here only when myst-nb hasn't (as here)
+    options = registered() - REMOVED - set(sphinx_tojupyter.DEPRECATED_OPTIONS)
+    assert len(SUPPORTED) == 17
+    assert options == SUPPORTED | {"nb_mime_priority_overrides"}
 
 
 @pytest.mark.parametrize("path", PAGES, ids=page_id)

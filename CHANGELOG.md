@@ -19,7 +19,7 @@ sphinx-tojupyter builds Jupyter notebooks and nothing else (#86). The `jupyter` 
 - `AGENTS.md` holds the instructions for agents and contributors, and `copilot-instructions.md` points to it. `TESTING.md`, `TESTING_QUANTECON.md` and `tests/README.md` describe the current nox sessions and CI jobs, and how to build a QuantEcon lecture series and check its links (#83)
 
 ### Testing
-- `tests/test_docs.py` checks that every `tojupyter_*` name in `docs/` and `README.md` is an option sphinx-tojupyter registers, that only the migration page names removed options, that it lists each one, and that no page names an option by its `jupyter_*` spelling
+- `tests/test_docs.py` checks that every `tojupyter_*` name in `docs/` and `README.md` is an option sphinx-tojupyter registers, that only the migration page names removed options, that it lists each one, and that no page names an option by its `jupyter_*` spelling. It also checks that, beside the removed and deprecated options, `setup()` registers exactly the seventeen options a project can set
 - `nox -s docs` builds with `-W --keep-going`, so it reports every warning
 - `tests/test_instructions.py` checks that `copilot-instructions.md` is a one-line pointer to `AGENTS.md`, and that the repository paths, files and nox sessions that `AGENTS.md`, `TESTING.md`, `TESTING_QUANTECON.md` and `tests/README.md` name in backticks exist
 - The reference comparison compares cell ids, except on a cell whose embedded data or hashed image name it already leaves out, and a second build of each fixture must write the same bytes (`tests/test_references.py`)

@@ -15,7 +15,6 @@ extensions = [
 ]
 
 # Jupyter configuration
-tojupyter_static_file_path = ["source"]
 tojupyter_target_html = False
 tojupyter_default_lang = "python3"
 tojupyter_lang_synonyms = ['ipython']
@@ -60,4 +59,4 @@ numfig_format = {
 
 # -- Options for HTML output -------------------------------------------------
 html_theme = 'alabaster'
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'README.md']

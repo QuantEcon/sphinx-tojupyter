@@ -18,6 +18,10 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
         sphinx-version: ["7.4", "8.2"]
+        include:
+          # Sphinx 9.2 needs Python 3.13 or later
+          - python-version: "3.13"
+            sphinx-version: "9.2"
     
     steps:
       - uses: actions/checkout@v6

@@ -23,8 +23,11 @@ import nox
 PYTHON_VERSIONS = ["3.11", "3.12", "3.13"]
 DEFAULT_PYTHON = "3.11"
 
-# Sphinx versions to test against
-SPHINX_VERSIONS = ["7.4", "8.2"]
+# Sphinx versions to test against; each session installs the latest patch release
+SPHINX_VERSIONS = ["7.4", "8.2", "9.2"]
+
+# The oldest Python a Sphinx version installs on, where that is above 3.11
+SPHINX_MIN_PYTHON = {"9.2": "3.13"}
 
 # The Sphinx extensions the fixtures in tests/ use
 EXTENSIONS = [
@@ -34,6 +37,16 @@ EXTENSIONS = [
     "sphinx-proof>=0.3",
 ]
 
+# Everything the fixtures need besides Sphinx. tests/glue runs matplotlib code
+# and its reference notebooks embed the PNGs it draws, whose bytes change from
+# one matplotlib version to the next: after changing the pin, run
+# `nox -s update-references -- glue`.
+FIXTURE_PACKAGES = EXTENSIONS + ["matplotlib==3.11.2"]
+
+
+def _version(text):
+    return tuple(int(part) for part in text.split("."))
+
 nox.options.reuse_existing_virtualenvs = True
 nox.options.sessions = ["tests", "lint"]
 
@@ -42,74 +55,49 @@ nox.options.sessions = ["tests", "lint"]
 @nox.parametrize("sphinx", SPHINX_VERSIONS)
 def tests(session, sphinx):
     """
-    Run test suite against different Python and Sphinx versions.
-    
-    Tests basic functionality without optional dependencies.
+    Run every pytest test against one Python and Sphinx version.
+
+    tests/test_references.py builds every fixture with -W and compares its
+    notebooks with its reference notebooks, so the fixtures' extensions are
+    installed too, at versions that support this Sphinx.
     """
-    # Install with specific Sphinx version constraint to prevent upgrades
-    # Create a temporary constraints file
+    min_python = SPHINX_MIN_PYTHON.get(sphinx)
+    if min_python and _version(session.python) < _version(min_python):
+        session.skip(f"Sphinx {sphinx} needs Python {min_python} or later")
+
+    # A constraints file keeps Sphinx at the latest patch release of this
+    # version while the rest is installed
     import tempfile
     with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:
-        f.write(f"sphinx=={sphinx}\n")
+        f.write(f"sphinx~={sphinx}.0\n")
         constraints_file = f.name
-    
+
     try:
-        session.install("-c", constraints_file, f"sphinx=={sphinx}")
+        session.install("-c", constraints_file, f"sphinx~={sphinx}.0", *FIXTURE_PACKAGES,
+                        "pytest", "nbdime")
         session.install("-c", constraints_file, "-e", ".")
     finally:
         import os
         os.unlink(constraints_file)
 
-    # The pytest tests, among them tests/test_references.py, which builds each
-    # fixture that keeps reference notebooks (tests/base) with -W and compares
-    # its notebooks with the references
-    session.install("pytest", "nbdime")
     session.run("python", "-m", "pytest", "-q", "tests",
                 env={"PYTHONDONTWRITEBYTECODE": "1"})
 
-    session.log("✅ Basic tests passed")
+    session.log("✅ Tests passed")
 
 
 @nox.session(name="tests-full")
 def tests_full(session):
     """
-    Run full test suite with all optional dependencies.
-    
+    Run every pytest test with the latest Sphinx and extensions.
+
     Uses the current Python interpreter to create a virtualenv.
-    In CI, this will be the Python version set up by the workflow matrix.
-    
-    This includes:
-    - myst-parser
-    - myst-nb
-    - sphinx-exercise
-    - sphinx-proof
+    In CI, this will be the Python version set up by the workflow matrix,
+    on Linux, macOS and Windows. tests/test_references.py builds every
+    fixture with -W and compares its notebooks with its reference notebooks.
     """
-    session.install("sphinx>=8.0", *EXTENSIONS)
+    session.install("sphinx>=8.0", *FIXTURE_PACKAGES)
     session.install("-e", ".", "pytest", "nbdime")
-
-    # Test glue support (MyST-NB)
-    if session.posargs and "skip-glue" not in session.posargs:
-        session.log("Testing MyST-NB glue support...")
-        session.run(
-            "python", "-m", "sphinx",
-            "-b", "jupyter",
-            "tests/glue",
-            "tests/glue/_build/jupyter",
-        )
-    
-    # Test sphinx-proof support
-    if session.posargs and "skip-proof" not in session.posargs:
-        session.log("Testing sphinx-proof support...")
-        session.run(
-            "python", "-m", "sphinx",
-            "-b", "jupyter",
-            "tests/sphinx_proof",
-            "tests/sphinx_proof/_build/jupyter",
-        )
-
-    # The pytest tests, here on Linux, macOS and Windows; tests/test_references.py
-    # builds tests/base and compares its notebooks with the references
-    session.log("Running the pytest tests...")
     session.run("python", "-m", "pytest", "-q", "tests")
 
     session.log("✅ Full test suite passed")
@@ -128,7 +116,7 @@ def update_references(session):
         nox -s update-references
         nox -s update-references -- base
     """
-    session.install("sphinx>=8.0", *EXTENSIONS)
+    session.install("sphinx>=8.0", *FIXTURE_PACKAGES)
     session.install("-e", ".", "nbdime")
     session.run("python", "tests/references.py", *session.posargs)
 
@@ -173,6 +161,7 @@ def test_glue(session):
         "sphinx>=8.0",
         "myst-parser>=4.0",
         "myst-nb>=1.0",
+        "matplotlib",
     )
     session.install("-e", ".")
     
@@ -180,6 +169,7 @@ def test_glue(session):
     session.run(
         "python", "-m", "sphinx",
         "-b", "jupyter",
+        "-W",
         "tests/glue",
         "tests/glue/_build/jupyter",
     )
@@ -208,6 +198,7 @@ def test_proof(session):
     session.run(
         "python", "-m", "sphinx",
         "-b", "jupyter",
+        "-W",
         "tests/sphinx_proof",
         "tests/sphinx_proof/_build/jupyter",
     )

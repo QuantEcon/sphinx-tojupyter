@@ -8,7 +8,9 @@ same paths.
 Two notebooks match when they hold the same cells, with the same types, sources
 and attachments. Cell ids, metadata and outputs are not compared: today the
 builder gives each cell a random id and records the build time in the notebook's
-metadata, so these differ between two builds of the same sources.
+metadata, so these differ between two builds of the same sources. Embedded
+base64 data (a data URI in a cell's source, or an attachment) is compared by its
+length and SHA-256 digest, which keeps a diff of two images quick and readable.
 
 ``tests/test_references.py`` runs the comparison under pytest. Run this file,
 through ``nox -s update-references``, to rebuild every fixture and rewrite the
@@ -20,7 +22,9 @@ Only references whose content changed are rewritten, so ``git diff`` shows
 exactly the notebooks the change reaches.
 """
 import copy
+import hashlib
 import io
+import re
 import shutil
 import subprocess
 import sys
@@ -64,8 +68,19 @@ def reference_notebooks(fixture):
     return notebooks(TESTS / fixture / REFERENCES)
 
 
+# The payload of a data URI: nbdime's character diff of two long payloads can
+# take many minutes
+DATA_URI = re.compile(r"(data:[\w.+/-]+;base64,)([A-Za-z0-9+/=]{64,})")
+
+
+def _digest(payload):
+    return "<{} characters, sha256 {}>".format(
+        len(payload), hashlib.sha256(payload.encode("ascii")).hexdigest()[:16])
+
+
 def _comparable(nb):
-    # A copy without what changes from build to build (see the module docstring).
+    # A copy without what changes from build to build, and with embedded data
+    # replaced by its digest (see the module docstring).
     nb = copy.deepcopy(nb)
     nb.metadata = {}
     for cell in nb.cells:
@@ -73,6 +88,11 @@ def _comparable(nb):
         cell["metadata"] = {}
         if "outputs" in cell:
             cell["outputs"] = []
+        cell["source"] = DATA_URI.sub(lambda m: m.group(1) + _digest(m.group(2)), cell["source"])
+        for bundle in cell.get("attachments", {}).values():
+            for mime, data in bundle.items():
+                if isinstance(data, str):
+                    bundle[mime] = _digest(data)
     return nb
 
 
@@ -128,7 +148,7 @@ def update(names=None):
                 shutil.copyfile(path, target)
         for change in changes:
             print("[{}] {}".format(fixture, change))
-        print("[{}] {} notebooks built, {} references rewritten or removed".format(
+        print("[{}] {} notebooks built, {} references added, changed or removed".format(
             fixture, len(generated), len(changes)))
     return failed
 

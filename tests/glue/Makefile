@@ -4,7 +4,7 @@
 SPHINXBUILD   = sphinx-build
 SOURCEDIR     = .
 BUILDDIR      = _build
-NOTEBOOKDIR   = ipynb
+NOTEBOOKDIR   = $(BUILDDIR)/jupyter
 
 # Build targets
 .PHONY: help clean jupyter html
@@ -18,7 +18,6 @@ help:
 
 clean:
 	rm -rf $(BUILDDIR)
-	rm -rf $(NOTEBOOKDIR)
 	rm -rf .jupyter_cache
 
 jupyter:
@@ -26,7 +25,7 @@ jupyter:
 
 jupyter-urlpath:
 	$(SPHINXBUILD) -D tojupyter_glue_urlpath="https://example.com" \
-		-b jupyter $(SOURCEDIR) ipynb_urltest
+		-b jupyter $(SOURCEDIR) $(BUILDDIR)/jupyter_urltest
 
 html:
 	$(SPHINXBUILD) -b html $(SOURCEDIR) $(BUILDDIR)/html

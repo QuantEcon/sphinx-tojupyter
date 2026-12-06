@@ -37,11 +37,8 @@ EXTENSIONS = [
     "sphinx-proof>=0.3",
 ]
 
-# Everything the fixtures need besides Sphinx. tests/glue runs matplotlib code
-# and its reference notebooks embed the PNGs it draws, whose bytes change from
-# one matplotlib version to the next: after changing the pin, run
-# `nox -s update-references -- glue`.
-FIXTURE_PACKAGES = EXTENSIONS + ["matplotlib==3.11.2"]
+# Everything the fixtures need besides Sphinx: tests/glue runs matplotlib code
+FIXTURE_PACKAGES = EXTENSIONS + ["matplotlib"]
 
 
 def _version(text):

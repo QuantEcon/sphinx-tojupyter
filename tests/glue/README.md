@@ -22,7 +22,7 @@ make clean
 
 - **test_glue_basic.md** - Text/number glue with formatting
 - **test_glue_figures.md** - Matplotlib figure glue
-- **test_glue_cross_doc.md** - Cross-document references (demonstrates limitation)
+- **test_glue_cross_doc.md** - Cross-document references
 - **data_source.md** - Source data for cross-doc tests
 - **index.md** - Test suite entry point
 
@@ -35,22 +35,25 @@ make clean
 - Inline references within paragraphs
 
 ⚠️ **Known Limitation:**
-- Cross-document glue shows warnings (MyST-NB limitation with jupyter builder)
+- A figure glued from another document (`{glue}` with `:doc:`) is written as a link to a PNG file that the build neither copies nor embeds, so the notebook does not show it. Text glued from another document works.
 
 ## Verification
+
+`ipynb/` holds the reference notebooks that `tests/test_references.py` compares a
+build with; `nox -s update-references -- glue` rewrites them.
 
 ### Base64 Embedding (Default)
 ```bash
 make jupyter
-grep "Hello World" ipynb/test_glue_basic.ipynb  # Should find glued text
-grep "data:image/png;base64" ipynb/test_glue_figures.ipynb  # Should find base64 images
+grep "Hello World" _build/jupyter/test_glue_basic.ipynb  # Should find glued text
+grep "data:image/png;base64" _build/jupyter/test_glue_figures.ipynb  # Should find base64 images
 ```
 
 ### URL Path with Image Copying
 ```bash
 make jupyter-urlpath
-ls ipynb_urltest/glue/*.png  # Should see copied images
-grep "https://example.com/glue/" ipynb_urltest/test_glue_figures.ipynb  # Should find URLs
+ls _build/jupyter_urltest/glue/*.png  # Should see copied images
+grep "https://example.com/glue/" _build/jupyter_urltest/test_glue_figures.ipynb  # Should find URLs
 ```
 
 ## Implementation

@@ -15,20 +15,19 @@ This notebook tests MyST-NB cross-document glue references.
 
 We can reference values glued in `data_source.md`:
 
-The shared value is: {glue:text}`data_source::shared_value`
+The shared value is: {glue:text}`data_source.md::shared_value:s`
 
-The shared number is: {glue:text}`data_source::shared_number:.2f`
+The shared number is: {glue:text}`data_source.md::shared_number:.2f`
 
 ## Referencing Figures from Another Document
 
 Here's the shared plot from the data source document:
 
-```{glue:figure} data_source::shared_plot
-:name: fig-shared
-:alt: Shared plot from data source
+```{glue} shared_plot
+:doc: data_source.md
+```
 
 This figure was glued in data_source.md and referenced here.
-```
 
 ## Summary
 

@@ -59,4 +59,4 @@ mathjax3_config = {
 # """
 
 # Build settings
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', '**.ipynb_checkpoints']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', '**.ipynb_checkpoints', 'README.md']

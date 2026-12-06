@@ -6,10 +6,10 @@ Test suite for LaTeX macro support in sphinx-tojupyter.
 
 ```bash
 # Build notebooks
-sphinx-build -b jupyter . ipynb
+sphinx-build -b jupyter . _build/jupyter
 
 # Check that macros were added
-cat ipynb/test_macros.ipynb | python -m json.tool | head -30
+cat _build/jupyter/test_macros.ipynb | python -m json.tool | head -30
 ```
 
 ## Configuration

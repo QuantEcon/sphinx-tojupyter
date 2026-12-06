@@ -8,7 +8,13 @@ same paths.
 Two notebooks match when they hold the same cells, with the same types, sources
 and attachments. Cell ids, metadata and outputs are not compared: today the
 builder gives each cell a random id and records the build time in the notebook's
-metadata, so these differ between two builds of the same sources.
+metadata, so these differ between two builds of the same sources. Nor are the
+bytes of embedded data, a data URI in a cell's source or an attachment, or the
+content hash that myst-nb puts in the name of a glued image's file: the PNGs
+that matplotlib draws for tests/glue differ between Linux, macOS and Windows
+even with one matplotlib version, and with a local matplotlibrc. Where such data
+sits, and its mime type, are still compared; tests/test_images_embed.py checks
+the bytes of embedded images exactly.
 
 ``tests/test_references.py`` runs the comparison under pytest. Run this file,
 through ``nox -s update-references``, to rebuild every fixture and rewrite the
@@ -21,6 +27,7 @@ exactly the notebooks the change reaches.
 """
 import copy
 import io
+import re
 import shutil
 import subprocess
 import sys
@@ -64,6 +71,12 @@ def reference_notebooks(fixture):
     return notebooks(TESTS / fixture / REFERENCES)
 
 
+# The payload of a data URI, and the content hash in the file name myst-nb gives
+# a glued image (see the module docstring)
+DATA_URI = re.compile(r"(data:[\w.+/-]+;base64,)[A-Za-z0-9+/=]+")
+HASHED_NAME = re.compile(r"\b[0-9a-f]{64}(\.\w+)")
+
+
 def _comparable(nb):
     # A copy without what changes from build to build (see the module docstring).
     nb = copy.deepcopy(nb)
@@ -73,6 +86,11 @@ def _comparable(nb):
         cell["metadata"] = {}
         if "outputs" in cell:
             cell["outputs"] = []
+        source = DATA_URI.sub(r"\1<data>", cell["source"])
+        cell["source"] = HASHED_NAME.sub(r"<sha256>\1", source)
+        for bundle in cell.get("attachments", {}).values():
+            for mime in bundle:
+                bundle[mime] = "<data>"
     return nb
 
 
@@ -128,7 +146,7 @@ def update(names=None):
                 shutil.copyfile(path, target)
         for change in changes:
             print("[{}] {}".format(fixture, change))
-        print("[{}] {} notebooks built, {} references rewritten or removed".format(
+        print("[{}] {} notebooks built, {} references added, changed or removed".format(
             fixture, len(generated), len(changes)))
     return failed
 

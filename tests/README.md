@@ -6,7 +6,8 @@ built with the `jupyter` builder by the tests.
 ## Reference notebooks
 
 A fixture that keeps an `ipynb/` folder holds there the notebooks the builder is
-expected to write for it, at the same paths. Today that is `base`.
+expected to write for it, at the same paths. Today every fixture but
+`images_embed` and `images_embed_glue` does; `test_images_embed.py` checks those two.
 
 `test_references.py` builds each such fixture, with warnings as errors, and
 compares every notebook it writes with its reference. Notebooks match when they

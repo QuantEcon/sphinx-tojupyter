@@ -2,7 +2,8 @@
 
 ``AGENTS.md`` holds them, and ``copilot-instructions.md`` is a one-line pointer
 to it. Every repository path that ``AGENTS.md`` and the testing documents name
-exists, and every ``nox -s`` session they name is one ``noxfile.py`` defines.
+exists, and so does every file they name by itself, at the root or beside the
+document, and every ``nox -s`` session they name is one ``noxfile.py`` defines.
 """
 import ast
 import re
@@ -14,9 +15,12 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCUMENTS = ["AGENTS.md", "TESTING.md", "TESTING_QUANTECON.md", "tests/README.md"]
 # a path from the repository's root, in backticks; a build folder or a
 # placeholder such as research/YYYY-MM-DD-topic/ is not one
-PATH = re.compile(r"`((?:sphinx_tojupyter|tests|scripts|docs|research|\.github)/[\w./-]+"
-                  r"|[\w-]+\.md)`")
+PATH = re.compile(r"`((?:sphinx_tojupyter|tests|scripts|docs|research|\.github)/[\w./-]+)`")
 NOT_A_PATH = re.compile(r"_build|YYYY")
+# a file named by itself, in backticks: at the root, or beside the document
+NAME = re.compile(r"`([\w-]+\.(?:md|py|yml))`")
+# files of a fixture or a lecture series, not of this repository
+NOT_OURS = {"conf.py", "_config.yml", "environment.yml"}
 SESSION = re.compile(r"nox -s \"?([\w.-]+)")
 
 
@@ -44,8 +48,12 @@ def test_agents_md_and_its_pointer():
 def test_named_paths_exist(document):
     text = (ROOT / document).read_text(encoding="utf-8")
     named = [path for path in PATH.findall(text) if not NOT_A_PATH.search(path)]
-    assert named
     missing = [path for path in named if not (ROOT / path).exists()]
+    folder = (ROOT / document).parent
+    names = [name for name in NAME.findall(text) if name not in NOT_OURS]
+    missing += [name for name in names
+                if not (ROOT / name).exists() and not (folder / name).exists()]
+    assert named + names
     assert missing == []
 
 

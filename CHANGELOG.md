@@ -24,6 +24,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - **Raw LaTeX is left out** (#84). A `.. raw:: latex` or `{raw} latex` block, such as a `\newpage` for a PDF build, was written into the notebook as text. A raw block for both HTML and LaTeX is treated as HTML, which `tojupyter_drop_raw_html` decides
 - **A project's own `nb_mime_priority_overrides` survives** (#84, #70). sphinx-tojupyter replaced it with its own entries for the `jupyter` builder, so with it loaded a project's overrides had no effect on any builder. It now puts its entries ahead of the project's, which MyST-NB applies later, so a project's entry for the `jupyter` builder wins too
+- **Warnings go through Sphinx's logger** (#84), so `-W` fails a build that hits one and `-q` silences the progress messages. Failures to embed or copy a glued image were `print()`ed, and an unresolved glue reference and an invalid or unset `tojupyter_conversion_mode` stopped the build with a traceback, as they called methods Sphinx no longer has
 
 ## [0.8.0] - 2026-12-06
 

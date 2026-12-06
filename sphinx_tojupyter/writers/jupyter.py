@@ -3,6 +3,9 @@ import nbformat
 
 from .translate_code import JupyterCodeTranslator
 from .translate_all import JupyterTranslator
+from sphinx.util import logging
+
+logger = logging.getLogger(__name__)
 
 
 class JupyterWriter(docutils.writers.Writer):
@@ -52,18 +55,18 @@ class JupyterWriter(docutils.writers.Writer):
         code_only = False
         if "tojupyter_conversion_mode" not in builder.config \
                 or builder.config["tojupyter_conversion_mode"] is None:
-            self.builder(
-                "tojupyter_conversion_mode is not given in conf.py. "
+            logger.warning(
+                "[sphinx-tojupyter] tojupyter_conversion_mode is not given in conf.py. "
                 "Set conversion_mode as default(code)")
             code_only = True
         else:
             if builder.config["tojupyter_conversion_mode"] == "code":
                 code_only = True
             elif builder.config["tojupyter_conversion_mode"] != "all":
-                builder.warn(
-                    "Invalid tojupyter_conversion_mode is given({}). "
-                    "Set conversion_mode as default(code)"
-                    .format(builder.config["tojupyter_conversion_mode"]))
+                logger.warning(
+                    "[sphinx-tojupyter] Invalid tojupyter_conversion_mode is given(%s). "
+                    "Set conversion_mode as default(code)",
+                    builder.config["tojupyter_conversion_mode"])
                 code_only = True
 
         return JupyterCodeTranslator if code_only else JupyterTranslator

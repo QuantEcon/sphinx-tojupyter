@@ -136,7 +136,8 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             return data_uri
         except Exception as e:
             # If anything goes wrong, return None to fall back to file path
-            print(f"Warning: Could not embed image {image_path}: {e}")
+            logger.warning("[sphinx-tojupyter] could not embed image %s: %s", image_path, e,
+                           location=self.builder.docname)
             return None
 
     def _copy_glued_image(self, image_path, filename):
@@ -163,7 +164,8 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             full_path = image_path
         
         if not os.path.exists(full_path):
-            print(f"Warning: Could not find glued image to copy: {image_path}")
+            logger.warning("[sphinx-tojupyter] could not find glued image to copy: %s", image_path,
+                           location=self.builder.docname)
             return False
         
         try:
@@ -177,11 +179,12 @@ class JupyterTranslator(JupyterCodeTranslator, object):
             
             # Log for user
             rel_dest = os.path.relpath(dest_path, self.builder.outdir)
-            print(f"Copied glued image: {rel_dest}")
+            logger.info("[sphinx-tojupyter] copied glued image: %s", rel_dest)
             
             return True
         except Exception as e:
-            print(f"Warning: Failed to copy glued image {image_path}: {e}")
+            logger.warning("[sphinx-tojupyter] failed to copy glued image %s: %s", image_path, e,
+                           location=self.builder.docname)
             return False
 
     def _find_image_file(self, uri):
@@ -304,7 +307,7 @@ class JupyterTranslator(JupyterCodeTranslator, object):
                 out_dir = os.path.dirname(out_fl)
                 if not os.path.exists(out_dir):
                     os.makedirs(out_dir)
-                print("Copying {} to {}".format(src_fl, out_fl))
+                logger.info("[sphinx-tojupyter] copying %s to %s", src_fl, out_fl)
                 copyfile(src_fl, out_fl)
         JupyterCodeTranslator.depart_document(self, node)
     
@@ -1174,13 +1177,12 @@ class JupyterTranslator(JupyterCodeTranslator, object):
         refdoc = getattr(node, 'refdoc', 'unknown')
         
         # Warn the user
-        if hasattr(self, 'builder'):
-            self.builder.warn(
-                f"Unresolved glue reference to key '{key}' in document '{refdoc}'. "
-                "This may indicate that MyST-NB's post-transform didn't run, or the "
-                "referenced glue key doesn't exist. Check that myst-nb is properly "
-                "configured and the glue key exists in the source document."
-            )
+        logger.warning(
+            "[sphinx-tojupyter] unresolved glue reference to key '%s' in document '%s'. "
+            "This may indicate that MyST-NB's post-transform didn't run, or the "
+            "referenced glue key doesn't exist. Check that myst-nb is properly "
+            "configured and the glue key exists in the source document.",
+            key, refdoc, location=node)
         
         # Output placeholder text so the issue is visible
         self.markdown_lines.append(f"[Unresolved glue: {refdoc}::{key}]")

@@ -21,6 +21,9 @@ All notable changes to this project will be documented in this file.
 ### Deprecated
 - **`tojuyter_drop_html_raw` is now `tojupyter_drop_raw_html`** (#81). The old, misspelled name still works: it sets `tojupyter_drop_raw_html`, unless the project sets that too, and warns once with type `tojupyter.deprecated_option`
 
+### Fixed
+- **Raw LaTeX is left out** (#84). A `.. raw:: latex` or `{raw} latex` block, such as a `\newpage` for a PDF build, was written into the notebook as text. A raw block for both HTML and LaTeX is treated as HTML, which `tojupyter_drop_raw_html` decides
+
 ## [0.8.0] - 2026-12-06
 
 Fixes to notebook links and anchors for QuantEcon lecture series, with no option added or removed (#80).

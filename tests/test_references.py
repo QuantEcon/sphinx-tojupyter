@@ -106,3 +106,12 @@ def test_kernel_metadata(fixture, built):
         language = meta["kernelspec"]["language"]
         assert language != "python3", name
         assert meta["language_info"] == {"name": language}, name
+
+
+@pytest.mark.parametrize("fixture", FIXTURES)
+def test_no_raw_latex(fixture, built):
+    """Raw LaTeX, such as base's and myst_lecture's \\newpage, is left out (#84 S4)."""
+    _, out = built(fixture)
+    for name, path in references.notebooks(out).items():
+        cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
+        assert not any("\\newpage" in "".join(cell["source"]) for cell in cells), name

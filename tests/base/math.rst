@@ -50,3 +50,15 @@ Simple test case with reference in text
     v = p + \beta v
 
 this is a reference to :eq:`test` which is the above equation
+
+
+Raw LaTeX
+---------
+
+A page break for a PDF build, which a notebook leaves out:
+
+.. raw:: latex
+
+   \newpage
+
+The text after the page break.

@@ -9,6 +9,7 @@ pull request says why each one changed. A second build of each fixture writes
 the same bytes.
 """
 import json
+import re
 
 import pytest
 
@@ -115,3 +116,25 @@ def test_no_raw_latex(fixture, built):
     for name, path in references.notebooks(out).items():
         cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
         assert not any("\\newpage" in "".join(cell["source"]) for cell in cells), name
+
+
+ADMONITION_LABELS = ["Note", "Warning", "Tip", "Hint", "Important", "Caution", "Danger",
+                     "Error", "Attention", "See also", "Custom title"]
+
+
+def markdown_of(out, name):
+    cells = json.loads((out / name).read_text(encoding="utf-8"))["cells"]
+    return "\n".join("".join(cell["source"]) for cell in cells if cell["cell_type"] == "markdown")
+
+
+def test_admonitions_are_labelled_blockquotes(built):
+    """Each admonition kind's label opens a blockquote; none is a heading (#84 S7)."""
+    _, out = built("base")
+    text = markdown_of(out, "notes.ipynb")
+    for label in ADMONITION_LABELS:
+        assert ">**{}**\n>\n>".format(label) in text, label
+    assert not re.search(r"^#+ Custom title", text, re.M)
+    _, out = built("myst_lecture")
+    text = markdown_of(out, "intro.ipynb")
+    assert "<a id='intro-expm'></a>\n\n>**Matrix exponentials**\n>\n>SciPy computes" in text
+    assert not re.search(r"^#+ Matrix exponentials", text, re.M)

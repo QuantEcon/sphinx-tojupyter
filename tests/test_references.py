@@ -8,6 +8,8 @@ change is meant, ``nox -s update-references`` rewrites the references, and the
 pull request says why each one changed. A second build of each fixture writes
 the same bytes.
 """
+import json
+
 import pytest
 
 import references
@@ -93,3 +95,14 @@ def test_comparison_checks_cell_ids(tmp_path):
     assert references.diff(write("same.ipynb", ["aaaa1111", "bbbb2222"]), reference) == ""
     assert references.diff(write("text_id.ipynb", ["cccc3333", "bbbb2222"]), reference) != ""
     assert references.diff(write("data_id.ipynb", ["aaaa1111", "dddd4444"]), reference) == ""
+
+
+@pytest.mark.parametrize("fixture", FIXTURES)
+def test_kernel_metadata(fixture, built):
+    """Every notebook names its kernel's language, `python` for `python3` (#84 S3)."""
+    _, out = built(fixture)
+    for name, path in references.notebooks(out).items():
+        meta = json.loads(path.read_text(encoding="utf-8"))["metadata"]
+        language = meta["kernelspec"]["language"]
+        assert language != "python3", name
+        assert meta["language_info"] == {"name": language}, name

@@ -1,4 +1,5 @@
 import docutils.nodes
+import json
 import re
 import nbformat.v4
 import os.path
@@ -99,10 +100,10 @@ class JupyterCodeTranslator(docutils.nodes.GenericNodeVisitor):
 
 
         # Update metadata
+        kernelspec = None
         if self.tojupyter_kernels is not None:
             try:
-                self.output.metadata.kernelspec = \
-                    self.tojupyter_kernels[self.lang]["kernelspec"]
+                kernelspec = self.tojupyter_kernels[self.lang]["kernelspec"]
                 self.output.metadata["filename"] = self.source_file_name.split("/")[-1]
                 self.output.metadata["title"] = self.title
             except:
@@ -110,6 +111,16 @@ class JupyterCodeTranslator(docutils.nodes.GenericNodeVisitor):
                     "Invalid jupyter kernels. "
                     "tojupyter_kernels: {}, lang: {}"
                     .format(self.tojupyter_kernels, self.lang))
+        # A kernelspec in the page's own metadata, such as a MyST notebook's
+        # front matter, wins over tojupyter_kernels
+        kernelspec = self.page_kernelspec() or kernelspec
+        if kernelspec:
+            kernelspec = dict(kernelspec)
+            language = self.kernel_language(kernelspec)
+            if language:
+                kernelspec["language"] = language
+                self.output.metadata.language_info = {"name": language}
+            self.output.metadata.kernelspec = kernelspec
         
         # Add LaTeX macros as a markdown cell at the beginning
         # This is the standard way to define LaTeX macros in Jupyter notebooks
@@ -301,6 +312,42 @@ class JupyterCodeTranslator(docutils.nodes.GenericNodeVisitor):
                 return True
         return any(node.get("nb_element") == "cell_code"
                    for node in document.findall(docutils.nodes.container))
+
+    def page_kernelspec(self):
+        """The kernelspec MyST-NB recorded for this page, if any.
+
+        MyST-NB records it from a MyST notebook's front matter and from a
+        .ipynb file's metadata.
+        """
+        docname = getattr(self.builder, "docname", None)
+        if docname is None:
+            return None
+        kernelspec = self.builder.env.metadata.get(docname, {}).get("kernelspec")
+        if isinstance(kernelspec, str):
+            try:
+                kernelspec = json.loads(kernelspec)
+            except ValueError:
+                return None
+        return kernelspec if isinstance(kernelspec, dict) else None
+
+    PYTHON_KERNEL = re.compile(r"python\d*", re.IGNORECASE)
+
+    @classmethod
+    def kernel_language(cls, kernelspec):
+        """The language a kernelspec should name.
+
+        That is `python` for a Python kernel, whose kernelspec may say
+        `python3` or name no language, and otherwise the language it names.
+        """
+        language = kernelspec.get("language")
+        if isinstance(language, str) and language.strip():
+            if cls.PYTHON_KERNEL.fullmatch(language.strip()):
+                return "python"
+            return language
+        name = kernelspec.get("name")
+        if isinstance(name, str) and cls.PYTHON_KERNEL.fullmatch(name.strip()):
+            return "python"
+        return None
 
     @staticmethod
     def is_nb_code_cell_source(node):

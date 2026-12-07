@@ -31,10 +31,24 @@ build websites or write PDFs: `docs/migration.md` names the tools that do.
 pull request to `main` and every push to it, and publishes the package to PyPI
 when a tag is pushed.
 
+## Maintenance
+
+- **Since 1.0.1 (2026-12-07) the package is in maintenance.** Routine work that
+  QuantEcon's packages share, such as Python and Sphinx support windows, CI
+  changes and release mechanics, is coordinated from QuantEcon/workspace-packages
+  (private) and lands here as ordinary pull requests, because the same change is
+  usually made in several packages at once and is planned once for all of them.
+- **Bugs and feature requests stay in this repository's issues.** When a body of
+  work needs a plan, it opens as a new `Project` issue here, and *Planning and
+  pull requests* applies to it, because the plan belongs with the code it
+  changes.
+- **With no `Project` issue open, a session works on what it was asked to do,**
+  and doesn't pick up open issues on its own. The reason is not recorded.
+
 ## Planning and pull requests
 
-- **Work comes from the open `Project` issue's sub-issues, in list order.** Take
-  the first ready one that nobody has claimed. A task is ready when no
+- **While a `Project` issue is open, work comes from its sub-issues, in list
+  order.** Take the first ready one that nobody has claimed. A task is ready when no
   blocked-by link on it is open; a step is ready when the steps before it have
   merged and its `Waits for:` line, if any, is met. What is ready is read from the tracker and never written down,
   because a written "next" goes stale the first time the list is reordered.

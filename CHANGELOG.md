@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.0.1] - Unreleased
+## [1.0.1] - 2026-12-07
+
+Two corrections to 1.0.0, with no option added or removed (#118): a page with no title no longer fails a `-W` build, and `myst_nb` can be listed after `sphinx_tojupyter`. Built with 1.0.1, `continuous_time_mcs` and `lecture-python-intro` write the same notebooks as with 1.0.0.
 
 ### Fixed
 - **A page with no title builds without a warning** (#116). The `jupyter` builder reported its missing title as `Invalid jupyter kernels`, which failed a `-W` build. Its notebook has no `title` in its metadata, as before. A `tojupyter_kernels` entry with no `kernelspec` now warns `tojupyter_kernels has no kernelspec for the language '<name>'`, and its notebook still gets its `filename` and `title`

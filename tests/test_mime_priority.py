@@ -2,7 +2,8 @@
 
 sphinx-tojupyter adds its entries for the jupyter builder ahead of a project's
 own, so a project's entries survive and win where they cover the same builder
-and mime type.
+and mime type. It does so whichever of `myst_nb` and `sphinx_tojupyter` a
+project lists first (#117).
 """
 import io
 
@@ -15,10 +16,14 @@ from sphinx.application import Sphinx  # noqa: E402
 from sphinx_tojupyter import NB_RENDER_PRIORITY  # noqa: E402
 
 
-def config(tmp_path, conf_extra=""):
+MYST_NB_FIRST = ["myst_nb", "sphinx_tojupyter"]
+ORDERS = [MYST_NB_FIRST, ["sphinx_tojupyter", "myst_nb"]]
+
+
+def config(tmp_path, conf_extra="", extensions=MYST_NB_FIRST):
     src = tmp_path / "src"
     src.mkdir()
-    (src / "conf.py").write_text('project = "mime"\nextensions = ["myst_nb", "sphinx_tojupyter"]\n' + conf_extra)
+    (src / "conf.py").write_text('project = "mime"\nextensions = %r\n' % extensions + conf_extra)
     (src / "index.md").write_text("# Mime\n")
     app = Sphinx(str(src), str(src), str(tmp_path / "out"), str(tmp_path / "doctrees"), "jupyter",
                  status=io.StringIO(), warning=io.StringIO(), freshenv=True)
@@ -33,15 +38,17 @@ def jupyter_order(overrides):
     return [mime for mime in get_mime_priority("jupyter", overrides) if mime in JUPYTER_ORDER]
 
 
-def test_without_project_overrides(tmp_path):
-    overrides = config(tmp_path)
+@pytest.mark.parametrize("extensions", ORDERS, ids="-".join)
+def test_without_project_overrides(tmp_path, extensions):
+    overrides = config(tmp_path, extensions=extensions)
     assert overrides == NB_RENDER_PRIORITY
     assert jupyter_order(overrides) == JUPYTER_ORDER
 
 
-def test_project_override_for_another_builder_survives(tmp_path):
+@pytest.mark.parametrize("extensions", ORDERS, ids="-".join)
+def test_project_override_for_another_builder_survives(tmp_path, extensions):
     # #70: a text/plain-first override for html had no effect
-    overrides = config(tmp_path, 'nb_mime_priority_overrides = [("html", "text/plain", 0)]\n')
+    overrides = config(tmp_path, 'nb_mime_priority_overrides = [("html", "text/plain", 0)]\n', extensions)
     assert ("html", "text/plain", 0) in overrides
     assert get_mime_priority("html", overrides)[0] == "text/plain"
     assert jupyter_order(overrides) == JUPYTER_ORDER
@@ -51,6 +58,23 @@ def test_project_override_for_jupyter_wins(tmp_path):
     overrides = config(tmp_path, 'nb_mime_priority_overrides = [("jupyter", "text/plain", 5)]\n')
     assert jupyter_order(overrides)[0] == "text/plain"
 
+
+@pytest.mark.parametrize("extensions", ORDERS, ids="-".join)
+def test_jupyter_build_in_either_extension_order(tmp_path, extensions):
+    """#117's repro: with sphinx_tojupyter first, Sphinx stopped loading MyST-NB."""
+    import subprocess
+    import sys
+
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "conf.py").write_text(
+        'project = "mime"\nmaster_doc = "index"\nextensions = %r\n' % extensions)
+    (src / "index.md").write_text("# Title\n\nText.\n")
+    out = tmp_path / "out"
+    cmd = [sys.executable, "-m", "sphinx", "-b", "jupyter", "-q", "-W", str(src), str(out)]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert (out / "index.ipynb").exists()
 
 
 def test_html_build_honours_project_override(tmp_path):

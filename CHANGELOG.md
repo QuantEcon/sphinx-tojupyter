@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [1.0.1] - Unreleased
 
 ### Fixed
+- **A page with no title builds without a warning** (#116). The `jupyter` builder reported its missing title as `Invalid jupyter kernels`, which failed a `-W` build. Its notebook has no `title` in its metadata, as before. A `tojupyter_kernels` entry with no `kernelspec` now warns `tojupyter_kernels has no kernelspec for the language '<name>'`, and its notebook still gets its `filename` and `title`
 - **`myst_nb` can be listed after `sphinx_tojupyter`** (#117). With `sphinx_tojupyter` first in `extensions`, Sphinx stopped loading MyST-NB with `Config value 'nb_mime_priority_overrides' already present`, as sphinx-tojupyter registered MyST-NB's option when MyST-NB hadn't yet. It no longer registers it, and adds its entries for the `jupyter` builder to the project's whichever extension comes first
 
 ## [1.0.0] - 2026-12-06

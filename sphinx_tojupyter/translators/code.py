@@ -17,6 +17,7 @@ class JupyterCodeTranslator(docutils.nodes.GenericNodeVisitor):
         self.lang = None
         self.nodelang = None
         self.visit_first_title = True
+        self.title = None
 
         self.langTranslator = LanguageTranslator(builder.config["templates_path"])
 
@@ -102,15 +103,16 @@ class JupyterCodeTranslator(docutils.nodes.GenericNodeVisitor):
         # Update metadata
         kernelspec = None
         if self.tojupyter_kernels is not None:
-            try:
-                kernelspec = self.tojupyter_kernels[self.lang]["kernelspec"]
-                self.output.metadata["filename"] = self.source_file_name.split("/")[-1]
+            self.output.metadata["filename"] = self.source_file_name.split("/")[-1]
+            # a page with no title, such as one that is only a paragraph, has
+            # none in its notebook either
+            if self.title is not None:
                 self.output.metadata["title"] = self.title
-            except:
+            kernelspec = self.tojupyter_kernels.get(self.lang, {}).get("kernelspec")
+            if kernelspec is None:
                 self.warn(
-                    "Invalid jupyter kernels. "
-                    "tojupyter_kernels: {}, lang: {}"
-                    .format(self.tojupyter_kernels, self.lang))
+                    "tojupyter_kernels has no kernelspec for the language {!r}"
+                    .format(self.lang))
         # A kernelspec in the page's own metadata, such as a MyST notebook's
         # front matter, wins over tojupyter_kernels
         kernelspec = self.page_kernelspec() or kernelspec
